@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Results | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #1e40af;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #1e3a8a;
+        }
+
+        .secondary {
+            background: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        .grade {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .pass {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .fail {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1e40af;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        .record-count {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 850px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+            <h1>
+                {% if request.user.profile.role == 'STUDENT' %}
+                    My Examination Results
+                {% else %}
+                    Student Examination Results
+                {% endif %}
+            </h1>
+
+            <p class="subtitle">
+                View student marks, percentages and grades
+            </p>
+        </div>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+            <a href="{% url 'result_add' %}" class="btn">
+                + Add Result
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+
+    <div class="card">
+
+        <h3>Filter Student Results</h3>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label for="class_name">Select Class</label>
+
+                    <select name="class_name" id="class_name">
+                        <option value="">All Classes</option>
+
+                        {% for class in classes %}
+                            <option value="{{ class }}"
+                                {% if selected_class == class %}selected{% endif %}>
+                                {{ class }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="section">Select Section</label>
+
+                    <select name="section" id="section">
+                        <option value="">All Sections</option>
+
+                        {% for section in sections %}
+                            <option value="{{ section }}"
+                                {% if selected_section == section %}selected{% endif %}>
+                                Section {{ section }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="exam_id">Select Examination</label>
+
+                    <select name="exam_id" id="exam_id"
+                        {% if not selected_class or not selected_section %}disabled{% endif %}>
+
+                        <option value="">All Examinations</option>
+
+                        {% for exam in exams %}
+                            <option value="{{ exam.id }}"
+                                {% if selected_exam == exam.id|stringformat:"s" %}selected{% endif %}>
+                                {{ exam.name }} ({{ exam.academic_year }})
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label for="subject">Subject</label>
+
+                    <select name="subject" id="subject">
+                        <option value="">All Subjects</option>
+
+                        {% for subject in subjects %}
+                            <option value="{{ subject }}"
+                                {% if selected_subject == subject %}selected{% endif %}>
+                                {{ subject }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="submit" class="btn">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'result_list' %}" class="btn secondary">
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+    <div class="card">
+
+        <h3>Results Records ({{ total_results }})</h3>
+
+        <p class="record-count">
+
+            {% if selected_class %}
+
+                Class {{ selected_class }}
+
+                {% if selected_section %}
+                    - Section {{ selected_section }}
+                {% endif %}
+
+            {% else %}
+
+                {% if request.user.profile.role != 'STUDENT' %}
+                    All Classes
+                {% endif %}
+
+            {% endif %}
+
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+
+                        {% if request.user.profile.role != 'STUDENT' %}
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                        {% endif %}
+
+                        <th>Examination</th>
+                        <th>Subject</th>
+                        <th>Total Marks</th>
+                        <th>Obtained Marks</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in results %}
+
+                    <tr>
+
+                        {% if request.user.profile.role != 'STUDENT' %}
+
+                            <td>
+                                {{ result.student.first_name }}
+                                {{ result.student.last_name }}
+                            </td>
+
+                            <td>{{ result.student.class_name }}</td>
+                            <td>{{ result.student.section }}</td>
+
+                        {% endif %}
+
+                        <td>{{ result.exam.name }}</td>
+                        <td>{{ result.subject }}</td>
+                        <td>{{ result.total_marks }}</td>
+                        <td>{{ result.marks_obtained }}</td>
+                        <td>{{ result.percentage }}%</td>
+
+                        <td>
+                            <span class="grade {% if result.grade == 'Fail' %}fail{% else %}pass{% endif %}">
+                                {{ result.grade }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{% if request.user.profile.role == 'STUDENT' %}6{% else %}9{% endif %}"
+                            class="empty">
+                            No examination results found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- ROLE-BASED BACK BUTTON -->
+
+        {% if request.user.profile.role == 'STUDENT' %}
+
+            <a href="/accounts/student-dashboard/" class="back">
+                ← Back to Student Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'exam_list' %}" class="back">
+                ← Back to Examinations
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+
+    const classSelect = document.getElementById('class_name');
+    const sectionSelect = document.getElementById('section');
+
+    if (classSelect && sectionSelect) {
+
+        classSelect.addEventListener('change', function() {
+
+            sectionSelect.value = '';
+
+            const examSelect = document.getElementById('exam_id');
+
+            if (examSelect) {
+                examSelect.value = '';
+            }
+
+            this.form.submit();
+
+        });
+
+        sectionSelect.addEventListener('change', function() {
+
+            const examSelect = document.getElementById('exam_id');
+
+            if (examSelect) {
+                examSelect.value = '';
+            }
+
+            this.form.submit();
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }} | SMBV ERP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            margin: 0;
+            color: #293348;
+        }
+
+        header {
+            background: #192955;
+            color: white;
+            padding: 25px 35px;
+        }
+
+        header h2 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2864e8;
+        }
+
+        .assignment-box {
+            background: #f0f5ff;
+            border: 1px solid #d7e3ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        .assignment-box h3 {
+            color: #192955;
+            margin-top: 0;
+        }
+
+        .assignment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .notice {
+            background: #fff7ed;
+            border-left: 4px solid #f59e0b;
+            padding: 13px 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            color: #92400e;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 13px 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            color: #1e40af;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        button {
+            background: #2864e8;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #174bc0;
+        }
+
+        .back {
+            color: #2864e8;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .errorlist {
+            color: red;
+            margin-top: 5px;
+            padding-left: 20px;
+        }
+
+        .helptext {
+            display: block;
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+
+            .assignment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SMBV ERP | Teacher Management</h2>
+    <p>St. Martha Bethany Vidhyalaya</p>
+</header>
+
+<div class="container">
+
+    <h2>{{ title }}</h2>
+
+    <p>
+        Enter or update the teacher's personal and professional information.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <!-- TEACHER DETAILS -->
+
+        {% for field in form %}
+
+            {% if field.name != 'assigned_class' and field.name != 'assigned_section' %}
+
+                <div class="field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="helptext">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="errorlist">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <!-- CLASS AND SECTION ASSIGNMENT -->
+
+        <div class="assignment-box">
+
+            <h3>Teacher Class & Section Assignment</h3>
+
+            {% if form.instance.pk %}
+
+                <div class="notice">
+                    <strong>Assignment protection:</strong>
+                    This teacher's official class-teacher assignment is managed
+                    separately. Do not change the class or section here.
+                    The system will reject changes to an existing official
+                    assignment.
+                </div>
+
+            {% else %}
+
+                <div class="info">
+                    Enter the teacher's initial class and section information.
+                    The official class-teacher assignment must also be created
+                    in the academic assignment records.
+                </div>
+
+            {% endif %}
+
+            <div class="assignment-grid">
+
+                <div class="field">
+
+                    <label for="{{ form.assigned_class.id_for_label }}">
+                        Assigned Class
+                    </label>
+
+                    {{ form.assigned_class }}
+
+                    {% if form.assigned_class.errors %}
+                        <div class="errorlist">
+                            {{ form.assigned_class.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="field">
+
+                    <label for="{{ form.assigned_section.id_for_label }}">
+                        Assigned Section
+                    </label>
+
+                    {{ form.assigned_section }}
+
+                    {% if form.assigned_section.errors %}
+                        <div class="errorlist">
+                            {{ form.assigned_section.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <button type="submit">
+            Save Teacher
+        </button>
+
+        <a href="{% url 'teacher_list' %}" class="back">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

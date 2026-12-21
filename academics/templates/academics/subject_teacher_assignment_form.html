@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subject Teacher Assignment | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px 15px;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 20px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            color: #1e293b;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .non-field-errors {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .buttons .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        {% if form.instance.pk %}
+            Edit Subject Teacher Assignment
+        {% else %}
+            Assign Teacher to Subject
+        {% endif %}
+    </h1>
+
+    <p class="subtitle">
+        Select a teacher, subject, class, and academic year.
+    </p>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="non-field-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+
+        <div class="form-group">
+            <label for="{{ form.teacher.id_for_label }}">
+                Select Teacher
+            </label>
+
+            {{ form.teacher }}
+
+            {% for error in form.teacher.errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+
+        <div class="form-group">
+            <label for="{{ form.subject.id_for_label }}">
+                Select Subject
+            </label>
+
+            {{ form.subject }}
+
+            {% for error in form.subject.errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+
+            <span class="help-text">
+                Select a subject belonging to the chosen class.
+            </span>
+        </div>
+
+
+        <div class="form-group">
+            <label for="{{ form.school_class.id_for_label }}">
+                Select Class and Section
+            </label>
+
+            {{ form.school_class }}
+
+            {% for error in form.school_class.errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+
+        <div class="form-group">
+            <label for="{{ form.academic_year.id_for_label }}">
+                Academic Year
+            </label>
+
+            {{ form.academic_year }}
+
+            {% for error in form.academic_year.errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+
+            <span class="help-text">
+                Example: 2026-27. Must match the selected class.
+            </span>
+        </div>
+
+
+        <div class="buttons">
+
+            <button type="submit" class="btn btn-primary">
+                {% if form.instance.pk %}
+                    Update Assignment
+                {% else %}
+                    Save Assignment
+                {% endif %}
+            </button>
+
+            <a href="{% url 'subject_teacher_assignment_list' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | SMBV ERP</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .profile-photo, .photo-placeholder {
+            width: 140px;
+            height: 140px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #555;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .detail {
+            color: #222;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f3f6ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box h2 {
+            color: #2563eb;
+            margin-bottom: 8px;
+        }
+
+        .chart-container {
+            max-width: 420px;
+            height: 320px;
+            margin: 25px auto 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f5fa;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Student Profile</h1>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+            <a href="{% url 'student_list' %}" class="btn">
+                Back to Students
+            </a>
+        {% else %}
+            <a href="{% url 'role_redirect' %}" class="btn">
+                Back to Dashboard
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- STUDENT PROFILE -->
+
+    <div class="card">
+
+        <div class="profile-header">
+
+            {% if student.photo %}
+                <img src="{{ student.photo.url }}" alt="Student Photo" class="profile-photo">
+            {% else %}
+                <div class="photo-placeholder">No Photo Uploaded</div>
+            {% endif %}
+
+            <div>
+                <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+                <p>Admission No: {{ student.admission_number }}</p>
+                <p>Status: {{ student.status }}</p>
+
+                {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+                    <br>
+                    <a href="{% url 'student_edit' student.pk %}" class="btn">
+                        Edit Student
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PERSONAL DETAILS -->
+
+    <div class="card">
+        <h2>Personal Details</h2>
+        <br>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>First Name</strong>
+                {{ student.first_name }}
+            </div>
+
+            <div class="detail">
+                <strong>Last Name</strong>
+                {{ student.last_name }}
+            </div>
+
+            <div class="detail">
+                <strong>Date of Birth</strong>
+                {{ student.date_of_birth }}
+            </div>
+
+            <div class="detail">
+                <strong>Gender</strong>
+                {{ student.gender }}
+            </div>
+
+            <div class="detail">
+                <strong>Class</strong>
+                {{ student.class_name }}
+            </div>
+
+            <div class="detail">
+                <strong>Section</strong>
+                {{ student.section }}
+            </div>
+
+            <div class="detail">
+                <strong>Parent Name</strong>
+                {{ student.parent_name }}
+            </div>
+
+            <div class="detail">
+                <strong>Phone Number</strong>
+                {{ student.phone_number }}
+            </div>
+
+            <div class="detail">
+                <strong>Admission Date</strong>
+                {{ student.admission_date }}
+            </div>
+
+            <div class="detail">
+                <strong>Address</strong>
+                {{ student.address }}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ATTENDANCE OVERVIEW -->
+
+    <div class="card">
+
+        <h2>Attendance Overview</h2>
+
+        <div class="stats">
+
+            <div class="stat-box">
+                <h2>{{ total_days }}</h2>
+                <p>Total Days</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>{{ present_days }}</h2>
+                <p>Present</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>{{ absent_days }}</h2>
+                <p>Absent</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>{{ late_days }}</h2>
+                <p>Late</p>
+            </div>
+
+            <div class="stat-box">
+                <h2>{{ attendance_percentage }}%</h2>
+                <p>Attendance Percentage</p>
+            </div>
+
+        </div>
+
+        <div class="chart-container">
+            <canvas id="studentAttendanceChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE HISTORY -->
+
+    <div class="card">
+
+        <h2>Attendance History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in attendance_records %}
+
+                <tr>
+                    <td>{{ record.date }}</td>
+                    <td class="status">{{ record.status }}</td>
+                    <td>{{ record.remarks|default:"-" }}</td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3">No attendance records found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+    const presentDays = Number("{{ present_days|default:0 }}");
+    const absentDays = Number("{{ absent_days|default:0 }}");
+    const lateDays = Number("{{ late_days|default:0 }}");
+
+    const ctx = document.getElementById('studentAttendanceChart');
+
+    new Chart(ctx, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: ['Present', 'Absent', 'Late'],
+
+            datasets: [{
+
+                data: [presentDays, absentDays, lateDays],
+
+                backgroundColor: [
+                    '#16a34a',
+                    '#dc2626',
+                    '#f59e0b'
+                ],
+
+                borderWidth: 2,
+                borderColor: '#ffffff'
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: 'bottom'
+                },
+
+                title: {
+                    display: true,
+                    text: 'Student Attendance Distribution'
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

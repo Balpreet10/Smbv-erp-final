@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Profile | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        .header h1 {
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .profile-heading {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .profile-heading h2 {
+            color: #172554;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .employee-id {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .section-title {
+            color: #172554;
+            font-size: 18px;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 7px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 7px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: #1e293b;
+            font-size: 15px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .assignment-card {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .assignment-card h3 {
+            color: #1d4ed8;
+            margin-bottom: 15px;
+        }
+
+        .assignment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .assignment-item p {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .assignment-item strong {
+            color: #1e3a8a;
+            font-size: 16px;
+        }
+
+        .unassigned {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            padding: 16px;
+            border-radius: 7px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .back-btn {
+            background: #475569;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+        }
+
+        @media (max-width: 650px) {
+            .details-grid,
+            .assignment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>SMBV ERP - Teacher Profile</h1>
+    <p>Teacher Information and Class Assignment Details</p>
+</div>
+
+<div class="container">
+
+    <div class="profile-card">
+
+        <div class="profile-heading">
+            <h2>
+                {{ teacher.first_name }} {{ teacher.last_name }}
+            </h2>
+
+            <div class="employee-id">
+                Employee ID: {{ teacher.employee_id }}
+            </div>
+        </div>
+
+        <h3 class="section-title">Personal Information</h3>
+
+        <div class="details-grid">
+
+            <div class="detail-box">
+                <div class="detail-label">First Name</div>
+                <div class="detail-value">{{ teacher.first_name }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Last Name</div>
+                <div class="detail-value">{{ teacher.last_name }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Gender</div>
+                <div class="detail-value">{{ teacher.gender|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Date of Birth</div>
+                <div class="detail-value">{{ teacher.date_of_birth|date:"d M Y"|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Phone Number</div>
+                <div class="detail-value">{{ teacher.phone_number|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Email</div>
+                <div class="detail-value">{{ teacher.email|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Address</div>
+                <div class="detail-value">{{ teacher.address|default:"Not provided" }}</div>
+            </div>
+
+        </div>
+
+        <h3 class="section-title">Professional Information</h3>
+
+        <div class="details-grid">
+
+            <div class="detail-box">
+                <div class="detail-label">Qualification</div>
+                <div class="detail-value">{{ teacher.qualification|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Subject</div>
+                <div class="detail-value">{{ teacher.subject|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Joining Date</div>
+                <div class="detail-value">{{ teacher.joining_date|date:"d M Y"|default:"Not provided" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Salary</div>
+                <div class="detail-value">₹ {{ teacher.salary|default:"0" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Employment Status</div>
+                <div class="detail-value">
+                    {% if teacher.status == "Active" %}
+                        <span class="status active">Active</span>
+                    {% else %}
+                        <span class="status inactive">{{ teacher.status }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <h3 class="section-title">Official Class Teacher Assignment</h3>
+
+        {% if class_teacher_assignment %}
+
+            <div class="assignment-card">
+
+                <h3>Current Class Teacher Assignment</h3>
+
+                <div class="assignment-grid">
+
+                    <div class="assignment-item">
+                        <p>Assigned Class</p>
+                        <strong>
+                            {{ class_teacher_assignment.school_class.class_name }}
+                        </strong>
+                    </div>
+
+                    <div class="assignment-item">
+                        <p>Section</p>
+                        <strong>
+                            {{ class_teacher_assignment.school_class.section }}
+                        </strong>
+                    </div>
+
+                    <div class="assignment-item">
+                        <p>Academic Year</p>
+                        <strong>
+                            {{ class_teacher_assignment.academic_year }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="unassigned">
+                No official class-teacher assignment found for academic year
+                {{ academic_year }}.
+            </div>
+
+        {% endif %}
+
+        <div class="buttons">
+
+            <a href="{% url 'teacher_list' %}" class="btn back-btn">
+                Back to Teacher Records
+            </a>
+
+            <a href="{% url 'teacher_edit' teacher.pk %}" class="btn edit-btn">
+                Edit Teacher
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

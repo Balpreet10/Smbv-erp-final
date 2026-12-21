@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Teacher | SMBV ERP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            margin: 0;
+            color: #293348;
+        }
+
+        header {
+            background: #192955;
+            color: white;
+            padding: 25px 35px;
+        }
+
+        .box {
+            max-width: 500px;
+            margin: 100px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 15px #ddd;
+        }
+
+        .delete {
+            background: #dc3545;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #2864e8;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SMBV ERP | Teacher Management</h2>
+    <p>St. Martha Bethany Vidhyalaya</p>
+</header>
+
+<div class="box">
+
+    <h2>Delete Teacher?</h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong>
+            {{ teacher.first_name }} {{ teacher.last_name }}
+        </strong>?
+    </p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit" class="delete">
+            Yes, Delete
+        </button>
+
+        <a href="{% url 'teacher_list' %}" class="cancel">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

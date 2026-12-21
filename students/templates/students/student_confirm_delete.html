@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Student - SMBV ERP</title>
+
+    <style>
+        body {
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+            padding: 50px 15px;
+        }
+
+        .box {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        button, a {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 0;
+            cursor: pointer;
+            color: white;
+            margin: 8px;
+        }
+
+        button {
+            background: #dc2626;
+        }
+
+        a {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Confirm Student Deletion</h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong>
+            {{ student.first_name }} {{ student.last_name }}
+        </strong>?
+    </p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">Yes, Delete Student</button>
+
+        <a href="{% url 'student_list' %}">Cancel</a>
+    </form>
+
+</div>
+
+</body>
+</html>

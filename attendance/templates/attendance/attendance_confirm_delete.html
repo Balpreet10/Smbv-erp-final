@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Attendance</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #172554;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            margin-left: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Delete Attendance</h1>
+
+    <p>Are you sure you want to delete this attendance record?</p>
+
+    <p><strong>Student:</strong> {{ attendance.student }}</p>
+    <p><strong>Date:</strong> {{ attendance.date }}</p>
+    <p><strong>Status:</strong> {{ attendance.status }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">Yes, Delete</button>
+
+        <a href="{% url 'attendance_list' %}">Cancel</a>
+    </form>
+
+</div>
+
+</body>
+</html>

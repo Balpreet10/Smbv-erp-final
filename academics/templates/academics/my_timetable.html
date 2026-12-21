@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Timetable | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #17365d;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .teacher-card,
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .teacher-card h3 {
+            color: #1769aa;
+            margin-bottom: 10px;
+        }
+
+        .teacher-card p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e8edf2;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .day-row td {
+            background: #eaf1f8;
+            color: #17365d;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #667085;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            background: #64748b;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 13px;
+            }
+
+            .table-card,
+            .teacher-card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>My Teaching Timetable</h1>
+            <p class="subtitle">
+                View your weekly teaching schedule.
+            </p>
+        </div>
+
+        <a href="{% url 'academics_dashboard' %}" class="btn">
+            Academics Dashboard
+        </a>
+    </div>
+
+    <div class="teacher-card">
+
+        <h3>Teacher Information</h3>
+
+        <p>
+            <strong>Name:</strong>
+            {{ teacher.first_name }} {{ teacher.last_name }}
+        </p>
+
+        <p>
+            <strong>Employee ID:</strong>
+            {{ teacher.employee_id }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ teacher.email }}
+        </p>
+
+    </div>
+
+    <div class="table-card">
+
+        <h3 style="margin-bottom:18px;">
+            Weekly Schedule
+        </h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Period</th>
+                        <th>Time</th>
+                        <th>Subject</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in timetables %}
+
+                    <tr>
+                        <td>{{ item.day }}</td>
+
+                        <td>
+                            Period {{ item.period_number }}
+                        </td>
+
+                        <td>
+                            {{ item.start_time|time:"h:i A" }}
+                            -
+                            {{ item.end_time|time:"h:i A" }}
+                        </td>
+
+                        <td>
+                            {{ item.assignment.subject.subject_name }}
+                        </td>
+
+                        <td>
+                            {{ item.assignment.school_class.class_name }}
+                        </td>
+
+                        <td>
+                            {{ item.assignment.school_class.section }}
+                        </td>
+
+                        <td>
+                            {{ item.room_number|default:"-" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No timetable has been assigned to you yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

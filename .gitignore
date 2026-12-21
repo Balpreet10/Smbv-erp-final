@@ -1,0 +1,33 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.log
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+secrets.json
+
+# Databases
+*.sqlite3
+*.db
+
+# User uploads and collected static files
+media/
+staticfiles/
+
+# Testing
+.pytest_cache/
+
+# Private login credentials
+*login_credentials*.csv
+
+# Operating system
+.DS_Store
+Thumbs.db

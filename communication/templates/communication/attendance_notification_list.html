@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Notifications | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .top-actions {
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #15803d;
+        }
+
+        .back-btn {
+            background: #172554;
+        }
+
+        .auto-btn {
+            background: #2563eb;
+        }
+
+        .auto-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .add-btn:hover {
+            background: #166534;
+        }
+
+        .back-btn:hover {
+            background: #1e3a8a;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 9px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .summary-card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: #172554;
+            font-size: 25px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .info-message {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 15px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .sent {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 700px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .table-card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Attendance Notifications</h1>
+
+    <p class="subtitle">
+        Manage attendance warning notifications for parents.
+    </p>
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="top-actions">
+
+        <a href="{% url 'attendance_notification_add' %}"
+           class="btn add-btn">
+            + Create Notification
+        </a>
+
+        <form method="POST"
+              action="{% url 'generate_attendance_notifications' %}"
+              style="display: inline-block;">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn auto-btn"
+                    onclick="return confirm('Generate notifications for students below 75% attendance?');">
+
+                ⚡ Generate Automatic Notifications
+
+            </button>
+
+        </form>
+
+        <a href="{% url 'attendance_list' %}"
+           class="btn back-btn">
+            Back to Attendance
+        </a>
+
+    </div>
+
+    <!-- GENERATION RESULT -->
+
+    {% if generation_completed %}
+
+    <div class="success-message">
+
+        <strong>Automatic notification generation completed!</strong>
+
+        <br>
+
+        New notifications created:
+        <strong>{{ generated_count }}</strong>
+
+        <br>
+
+        Students skipped due to missing parent details:
+        <strong>{{ skipped_count }}</strong>
+
+    </div>
+
+    {% endif %}
+
+    <!-- INFORMATION -->
+
+    <div class="info-message">
+
+        <strong>Automatic notification rule:</strong>
+
+        Students with attendance below 75% will be identified.
+        Their parent details will be fetched from student records.
+
+        These notifications are saved as Pending.
+        SMS and WhatsApp messages are not sent automatically.
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <p>Total Notifications</p>
+            <h2>{{ total_notifications }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Pending Notifications</p>
+            <h2>{{ pending_count }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Sent Notifications</p>
+            <h2>{{ sent_count }}</h2>
+        </div>
+
+    </div>
+
+    <!-- NOTIFICATION TABLE -->
+
+    <div class="table-card">
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Parent Name</th>
+                        <th>Parent Phone</th>
+                        <th>Attendance %</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for notification in notifications %}
+
+                    <tr>
+
+                        <td>
+                            {{ notification.student.first_name }}
+                            {{ notification.student.last_name }}
+                        </td>
+
+                        <td>{{ notification.parent_name }}</td>
+
+                        <td>{{ notification.parent_phone }}</td>
+
+                        <td>
+                            {{ notification.attendance_percentage }}%
+                        </td>
+
+                        <td>{{ notification.message }}</td>
+
+                        <td>
+
+                            {% if notification.is_sent %}
+                                <span class="sent">Sent</span>
+                            {% else %}
+                                <span class="pending">Pending</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ notification.created_at|date:"d M Y" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="no-data">
+                            No attendance notifications found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

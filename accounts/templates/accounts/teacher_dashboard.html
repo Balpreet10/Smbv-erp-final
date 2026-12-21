@@ -1,0 +1,335 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #172554;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        /* SCHOOL LOGO */
+        .school-logo {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .school-logo img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            background: #ffffff;
+            border-radius: 50%;
+            padding: 8px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .school {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 35px;
+            line-height: 1.5;
+        }
+
+        /* SIDEBAR LINKS */
+        .sidebar a {
+            display: block;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #1e40af;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .sidebar .logout-link {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #e2e8f0;
+            text-align: left;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .sidebar .logout-link:hover {
+            background: #1e40af;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: #172554;
+            font-size: 24px;
+        }
+
+        .welcome {
+            color: #64748b;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 6px;
+            border: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .logout:hover {
+            background: #b91c1c;
+        }
+
+        /* DASHBOARD CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            color: #172554;
+            font-size: 27px;
+        }
+
+        /* TEACHER WORKSPACE */
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            color: #172554;
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 8px;
+            color: #1e40af;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #dbeafe;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media(max-width: 800px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .cards,
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <div class="school-logo">
+        <img src="{% static 'images/school_logo.png' %}"
+             alt="St. Martha Bethany Vidhyalaya Logo">
+    </div>
+
+    <div class="logo">SMBV ERP</div>
+
+    <div class="school">
+        St. Martha Bethany Vidhyalaya
+    </div>
+
+    <a href="{% url 'teacher_dashboard' %}">🏠 Dashboard</a>
+    <a href="{% url 'attendance_list' %}">📅 Attendance</a>
+    <a href="{% url 'exam_list' %}">📝 Examinations</a>
+    <a href="{% url 'academics_dashboard' %}">📚 Academics</a>
+    <a href="{% url 'announcement_list' %}">📢 Announcements</a>
+
+    <form method="POST" action="{% url 'logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="logout-link">🚪 Logout</button>
+    </form>
+
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <div class="topbar">
+
+        <div>
+            <h1>Teacher Dashboard</h1>
+
+            <p class="welcome">
+                Welcome, {{ request.user.get_full_name|default:request.user.username }}
+            </p>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout">Logout</button>
+        </form>
+
+    </div>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="cards">
+
+        <div class="card">
+            <p>My Role</p>
+            <h2>Teacher</h2>
+        </div>
+
+        <div class="card">
+            <p>Username</p>
+            <h2 style="font-size:20px;">
+                {{ request.user.username }}
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Account Status</p>
+            <h2 style="color:#15803d;">Active</h2>
+        </div>
+
+    </div>
+
+    <!-- TEACHER WORKSPACE -->
+    <div class="section">
+
+        <h2>Teacher Workspace</h2>
+
+        <div class="menu-grid">
+
+            <a href="{% url 'attendance_list' %}" class="menu-item">
+                📅 Manage Attendance
+            </a>
+
+            <a href="{% url 'exam_list' %}" class="menu-item">
+                📝 Examinations
+            </a>
+
+            <a href="{% url 'academics_dashboard' %}" class="menu-item">
+                📚 Academics
+            </a>
+
+            <a href="{% url 'announcement_list' %}" class="menu-item">
+                📢 View Announcements
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

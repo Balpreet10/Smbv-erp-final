@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Records | SMBV ERP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            margin: 0;
+            color: #293348;
+        }
+
+        header {
+            background: #192955;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            padding: 35px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        button, .btn {
+            background: #2864e8;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        button:hover, .btn:hover {
+            background: #174bc0;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            min-width: 190px;
+            background: white;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 22px;
+            border-radius: 8px;
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .search-box {
+            margin-top: 20px;
+        }
+
+        .search-box input {
+            width: 280px;
+        }
+
+        .count {
+            margin-top: 22px;
+            font-weight: bold;
+            color: #192955;
+        }
+
+        .year-label {
+            display: inline-block;
+            background: #eaf1fc;
+            color: #192955;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #eaf1fc;
+        }
+
+        .delete {
+            color: red;
+            text-decoration: none;
+        }
+
+        .edit {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .section-badge {
+            background: #eaf1fc;
+            color: #192955;
+            padding: 5px 10px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .active {
+            color: #16803c;
+        }
+
+        .inactive {
+            color: #c0392b;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 18px;
+            }
+
+            .filter-box {
+                align-items: stretch;
+            }
+
+            .filter-group,
+            .filter-group select {
+                width: 100%;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SMBV ERP | Teacher Records</h2>
+    <p>St. Martha Bethany Vidhyalaya</p>
+</header>
+
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h2>Teacher Records</h2>
+            <p>View and manage registered teachers.</p>
+            <span class="year-label">
+                Academic Year: {{ academic_year }}
+            </span>
+        </div>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+            <a href="{% url 'teacher_add' %}" class="btn">
+                + Add Teacher
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- CLASS AND SECTION FILTER -->
+
+    <form method="GET" id="filterForm" class="filter-box">
+
+        <div class="filter-group">
+            <label for="class_name">Select Class</label>
+
+            <select name="class_name" id="class_name"
+                    onchange="document.getElementById('section').value=''; this.form.submit();">
+
+                <option value="">-- Select Class --</option>
+
+                {% for class_item in classes %}
+                    <option value="{{ class_item }}"
+                        {% if selected_class == class_item %}selected{% endif %}>
+
+                        {% if class_item == 'Pre-Nursery' or class_item == 'Nursery' or class_item == 'LKG' or class_item == 'UKG' %}
+                            {{ class_item }}
+                        {% else %}
+                            Class {{ class_item }}
+                        {% endif %}
+
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="section">Select Section</label>
+
+            <select name="section" id="section">
+
+                <option value="">-- Select Section --</option>
+
+                {% for section_item in sections %}
+                    <option value="{{ section_item }}"
+                        {% if selected_section == section_item %}selected{% endif %}>
+                        Section {{ section_item }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <button type="submit">Show Records</button>
+
+        <a href="{% url 'teacher_list' %}" class="btn">
+            Clear All
+        </a>
+
+    </form>
+
+    <!-- TEACHER SEARCH -->
+
+    <form method="GET" class="search-box">
+
+        <input type="hidden" name="class_name" value="{{ selected_class }}">
+        <input type="hidden" name="section" value="{{ selected_section }}">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Search teacher, ID or subject"
+            value="{{ query }}"
+        >
+
+        <button type="submit">Search</button>
+
+    </form>
+
+    <p class="count">
+        Total Teachers Found: {{ total_teachers }}
+    </p>
+
+    <!-- TEACHER TABLE -->
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Teacher Name</th>
+                <th>Subject</th>
+                <th>Assigned Class</th>
+                <th>Section</th>
+                <th>Academic Year</th>
+                <th>Phone</th>
+                <th>Status</th>
+
+                {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+                    <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for teacher in teachers %}
+
+            <tr>
+                <td>{{ teacher.employee_id }}</td>
+
+                <td>
+                    {{ teacher.first_name }} {{ teacher.last_name }}
+                </td>
+
+                <td>{{ teacher.subject }}</td>
+
+                <!-- OFFICIAL CLASS TEACHER ASSIGNMENT -->
+
+                <td>
+                    {% with assignment=teacher.current_year_assignments.0 %}
+                        {% if assignment %}
+                            {% if assignment.school_class.class_name == 'Pre-Nursery' or assignment.school_class.class_name == 'Nursery' or assignment.school_class.class_name == 'LKG' or assignment.school_class.class_name == 'UKG' %}
+                                {{ assignment.school_class.class_name }}
+                            {% else %}
+                                Class {{ assignment.school_class.class_name }}
+                            {% endif %}
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+                    {% endwith %}
+                </td>
+
+                <td>
+                    {% with assignment=teacher.current_year_assignments.0 %}
+                        {% if assignment %}
+                            <span class="section-badge">
+                                Section {{ assignment.school_class.section }}
+                            </span>
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+                    {% endwith %}
+                </td>
+
+                <td>{{ academic_year }}</td>
+
+                <td>{{ teacher.phone_number }}</td>
+
+                <td>
+                    <span class="status {% if teacher.status == 'Active' %}active{% else %}inactive{% endif %}">
+                        {{ teacher.status }}
+                    </span>
+                </td>
+
+                {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+                    <td>
+                        <a class="edit"
+                           href="{% url 'teacher_edit' teacher.pk %}">
+                            Edit
+                        </a>
+
+                        |
+
+                        <a class="delete"
+                           href="{% url 'teacher_delete' teacher.pk %}">
+                            Delete
+                        </a>
+                    </td>
+                {% endif %}
+            </tr>
+
+        {% empty %}
+
+            <tr>
+                <td colspan="9">
+                    No teachers found for the selected filters.
+                </td>
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <br>
+
+    <a href="{% url 'role_redirect' %}" class="btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

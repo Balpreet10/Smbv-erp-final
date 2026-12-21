@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .export-btn {
+            background: #15803d;
+        }
+
+        .analytics-btn {
+            background: #7c3aed;
+        }
+
+        .reports-btn {
+            background: #0891b2;
+        }
+
+        .defaulters-btn {
+            background: #dc2626;
+        }
+
+        .search-input {
+            padding: 10px;
+            width: 220px;
+            max-width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin: 5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            border-left: 5px solid #172554;
+        }
+
+        .stat-card h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #172554;
+        }
+
+        .stat-card p {
+            color: #555;
+        }
+
+        .present {
+            border-left-color: #16a34a;
+        }
+
+        .absent {
+            border-left-color: #dc2626;
+        }
+
+        .late {
+            border-left-color: #f59e0b;
+        }
+
+        .filters {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .filters h3 {
+            margin-bottom: 12px;
+            color: #172554;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .edit {
+            color: green;
+            text-decoration: none;
+        }
+
+        .delete {
+            color: red;
+            text-decoration: none;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #172554;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .btn {
+                margin: 5px 2px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Attendance</h1>
+
+    <!-- ADMIN AND TEACHER ACTION BUTTONS -->
+
+    {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+
+        <a href="{% url 'attendance_add' %}" class="btn">
+            + Mark Attendance
+        </a>
+
+        <a href="{% url 'attendance_reports' %}" class="btn reports-btn">
+            Attendance Reports
+        </a>
+
+        <a href="{% url 'attendance_defaulters' %}" class="btn defaulters-btn">
+            Attendance Defaulters
+        </a>
+
+        <a href="{% url 'export_attendance_excel' %}?q={{ query|urlencode }}&date={{ selected_date|urlencode }}&status={{ selected_status|urlencode }}&class_name={{ selected_class|urlencode }}"
+           class="btn export-btn">
+            Export to Excel
+        </a>
+
+    {% endif %}
+
+    <!-- ATTENDANCE ANALYTICS -->
+
+    <a href="{% url 'attendance_analytics' %}" class="btn analytics-btn">
+        Attendance Analytics
+    </a>
+
+
+    <!-- ATTENDANCE STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2>{{ total_records }}</h2>
+            <p>Total Records</p>
+        </div>
+
+        <div class="stat-card present">
+            <h2>{{ present_count }}</h2>
+            <p>Present</p>
+        </div>
+
+        <div class="stat-card absent">
+            <h2>{{ absent_count }}</h2>
+            <p>Absent</p>
+        </div>
+
+        <div class="stat-card late">
+            <h2>{{ late_count }}</h2>
+            <p>Late</p>
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <div class="filters">
+
+        <h3>Search and Filter Attendance</h3>
+
+        <form method="GET">
+
+            <input
+                type="text"
+                name="q"
+                class="search-input"
+                placeholder="Search student"
+                value="{{ query }}"
+            >
+
+            {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+
+                <select name="class_name" class="search-input">
+
+                    <option value="">All Classes</option>
+
+                    {% for class_name in classes %}
+
+                        <option value="{{ class_name }}"
+                            {% if selected_class == class_name %}selected{% endif %}>
+                            {{ class_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            {% endif %}
+
+            <input
+                type="date"
+                name="date"
+                class="search-input"
+                value="{{ selected_date }}"
+            >
+
+            <select name="status" class="search-input">
+
+                <option value="">All Status</option>
+
+                <option value="Present"
+                    {% if selected_status == 'Present' %}selected{% endif %}>
+                    Present
+                </option>
+
+                <option value="Absent"
+                    {% if selected_status == 'Absent' %}selected{% endif %}>
+                    Absent
+                </option>
+
+                <option value="Late"
+                    {% if selected_status == 'Late' %}selected{% endif %}>
+                    Late
+                </option>
+
+            </select>
+
+            <button type="submit" class="btn">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'attendance_list' %}" class="btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <!-- ATTENDANCE TABLE -->
+
+    <h2>Attendance Records</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Student</th>
+                    <th>Admission Number</th>
+                    <th>Class</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+
+                    {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+                        <th>Actions</th>
+                    {% endif %}
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for attendance in attendances %}
+
+                    <tr>
+
+                        <td>
+                            {{ attendance.student.first_name }}
+                            {{ attendance.student.last_name }}
+                        </td>
+
+                        <td>
+                            {{ attendance.student.admission_number }}
+                        </td>
+
+                        <td>
+                            {{ attendance.student.class_name }}
+                        </td>
+
+                        <td>{{ attendance.date }}</td>
+
+                        <td>{{ attendance.status }}</td>
+
+                        <td>{{ attendance.remarks|default:"-" }}</td>
+
+                        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+
+                            <td>
+
+                                <a href="{% url 'attendance_edit' attendance.id %}" class="edit">
+                                    Edit
+                                </a>
+
+                                |
+
+                                <a href="{% url 'attendance_delete' attendance.id %}" class="delete">
+                                    Delete
+                                </a>
+
+                            </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">No attendance records found.</td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="/" class="back-link">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Reports | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .filters, .summary, .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 22px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            color: #334155;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+        }
+
+        .reset-btn {
+            background: #64748b;
+        }
+
+        .export-btn {
+            background: #15803d;
+        }
+
+        .export-btn:hover {
+            background: #166534;
+        }
+
+        .pdf-btn {
+            background: #dc2626;
+        }
+
+        .pdf-btn:hover {
+            background: #b91c1c;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-card {
+            padding: 18px;
+            border-left: 5px solid #172554;
+            background: #f8fafc;
+            border-radius: 7px;
+        }
+
+        .summary-card h2 {
+            color: #172554;
+            margin-bottom: 7px;
+            font-size: 27px;
+        }
+
+        .summary-card p {
+            color: #64748b;
+        }
+
+        .present {
+            border-left-color: #16a34a;
+        }
+
+        .absent {
+            border-left-color: #dc2626;
+        }
+
+        .late {
+            border-left-color: #f59e0b;
+        }
+
+        .percentage {
+            border-left-color: #2563eb;
+        }
+
+        .table-card h2 {
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .percentage-text {
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-btn:hover {
+            background: #1e40af;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Attendance Reports</h1>
+
+    <p class="subtitle">
+        View and analyse student attendance records.
+    </p>
+
+    <!-- FILTER SECTION -->
+
+    <div class="filters">
+
+        <h2 style="color:#172554; margin-bottom:18px;">
+            Filter Attendance Reports
+        </h2>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label>Class</label>
+
+                    <select name="class_name">
+                        <option value="">All Classes</option>
+
+                        {% for class_name in classes %}
+                            <option value="{{ class_name }}"
+                                {% if selected_class == class_name %}selected{% endif %}>
+                                {{ class_name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Student</label>
+
+                    <select name="student">
+                        <option value="">All Students</option>
+
+                        {% for student in students %}
+                            <option value="{{ student.id }}"
+                                {% if selected_student == student.id|stringformat:"s" %}selected{% endif %}>
+                                {{ student.first_name }} {{ student.last_name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Start Date</label>
+                    <input type="date" name="start_date"
+                           value="{{ start_date }}">
+                </div>
+
+                <div>
+                    <label>End Date</label>
+                    <input type="date" name="end_date"
+                           value="{{ end_date }}">
+                </div>
+
+                <div>
+                    <button type="submit" class="btn">
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'attendance_reports' %}"
+                       class="btn reset-btn">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- SUMMARY SECTION -->
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h2>{{ total_records }}</h2>
+            <p>Total Records</p>
+        </div>
+
+        <div class="summary-card present">
+            <h2>{{ present_count }}</h2>
+            <p>Present</p>
+        </div>
+
+        <div class="summary-card absent">
+            <h2>{{ absent_count }}</h2>
+            <p>Absent</p>
+        </div>
+
+        <div class="summary-card late">
+            <h2>{{ late_count }}</h2>
+            <p>Late</p>
+        </div>
+
+        <div class="summary-card percentage">
+            <h2>{{ overall_percentage }}%</h2>
+            <p>Attendance Percentage</p>
+        </div>
+
+    </div>
+
+    <!-- STUDENT REPORT TABLE -->
+
+    <div class="table-card">
+
+        <h2>Student-wise Attendance Report</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Admission Number</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Total Records</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Late</th>
+                        <th>Attendance %</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in report_data %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.student__first_name }}
+                            {{ item.student__last_name }}
+                        </td>
+
+                        <td>{{ item.student__admission_number }}</td>
+
+                        <td>{{ item.student__class_name }}</td>
+
+                        <td>{{ item.student__section }}</td>
+
+                        <td>{{ item.total }}</td>
+
+                        <td>{{ item.present }}</td>
+
+                        <td>{{ item.absent }}</td>
+
+                        <td>{{ item.late }}</td>
+
+                        <td class="percentage-text">
+                            {{ item.percentage }}%
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="9" class="no-data">
+                            No attendance records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- PAGE ACTIONS -->
+
+    <div class="page-actions">
+
+        <a href="{% url 'export_attendance_reports_excel' %}?class_name={{ selected_class|urlencode }}&student={{ selected_student|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+           class="btn export-btn">
+            ↓ Export Report to Excel
+        </a>
+
+        <a href="{% url 'export_attendance_reports_pdf' %}?class_name={{ selected_class|urlencode }}&student={{ selected_student|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+           class="btn pdf-btn">
+            ↓ Export Report to PDF
+        </a>
+
+        <a href="{% url 'attendance_list' %}" class="back-btn">
+            ← Back to Attendance
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

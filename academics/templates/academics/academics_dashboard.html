@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Academics Dashboard | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #1e40af;
+            font-size: 32px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            background: #1e40af;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1e3a8a;
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .btn-assignment {
+            background: #0f766e;
+        }
+
+        .btn-assignment:hover {
+            background: #115e59;
+        }
+
+        .btn-timetable {
+            background: #7c3aed;
+        }
+
+        .btn-timetable:hover {
+            background: #6d28d9;
+        }
+
+        .btn-personal {
+            background: #0891b2;
+        }
+
+        .btn-personal:hover {
+            background: #0e7490;
+        }
+
+        .btn-back {
+            background: #334155;
+        }
+
+        .btn-back:hover {
+            background: #1e293b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        {% if request.user.profile.role == 'STUDENT' %}
+            Academics
+        {% else %}
+            Academics Management
+        {% endif %}
+    </h1>
+
+    <p class="subtitle">
+        {% if request.user.profile.role == 'STUDENT' %}
+            View school academic information
+        {% elif request.user.profile.role == 'TEACHER' %}
+            View school classes, subjects and your teaching timetable
+        {% else %}
+            Manage school classes, sections, subjects and teacher timetables
+        {% endif %}
+    </p>
+
+
+    <!-- ACADEMIC SUMMARY -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Classes</h3>
+            <h2>{{ total_classes }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Subjects</h3>
+            <h2>{{ total_subjects }}</h2>
+        </div>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+
+        <div class="card">
+            <h3>Subject Teacher Assignments</h3>
+            <h2>{{ total_subject_assignments|default:0 }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Timetable Periods</h3>
+            <h2>{{ total_timetable_periods|default:0 }}</h2>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ACADEMIC ACTIONS -->
+
+    <div class="actions">
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+
+            <a href="{% url 'class_list' %}" class="btn">
+                Manage Classes
+            </a>
+
+            <a href="{% url 'subject_list' %}" class="btn btn-secondary">
+                Manage Subjects
+            </a>
+
+            <a href="{% url 'subject_teacher_assignment_list' %}" class="btn btn-assignment">
+                Subject Teacher Assignments
+            </a>
+
+            <a href="{% url 'timetable_list' %}" class="btn btn-timetable">
+                Manage Teacher Timetable
+            </a>
+
+            <a href="{% url 'timetable_add' %}" class="btn btn-personal">
+                + Add Timetable Period
+            </a>
+
+        {% elif request.user.profile.role == 'TEACHER' %}
+
+            <a href="{% url 'class_list' %}" class="btn">
+                View Classes
+            </a>
+
+            <a href="{% url 'subject_list' %}" class="btn btn-secondary">
+                View Subjects
+            </a>
+
+            <a href="{% url 'my_timetable' %}" class="btn btn-personal">
+                My Teaching Timetable
+            </a>
+
+        {% elif request.user.profile.role == 'STUDENT' %}
+
+            <a href="{% url 'class_list' %}" class="btn">
+                View Classes
+            </a>
+
+            <a href="{% url 'subject_list' %}" class="btn btn-secondary">
+                View Subjects
+            </a>
+
+        {% endif %}
+
+
+        <!-- BACK TO DASHBOARD -->
+
+        {% if request.user.is_superuser or request.user.is_staff %}
+
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-back">
+                &#8592; Back to Dashboard
+            </a>
+
+        {% elif request.user.profile.role == 'STUDENT' %}
+
+            <a href="{% url 'student_dashboard' %}" class="btn btn-back">
+                &#8592; Back to Dashboard
+            </a>
+
+        {% elif request.user.profile.role == 'TEACHER' %}
+
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn-back">
+                &#8592; Back to Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-back">
+                &#8592; Back to Dashboard
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

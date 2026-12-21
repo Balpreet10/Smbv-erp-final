@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Class-wise Performance Report | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #243b64;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .field label {
+            display: block;
+            color: #334155;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 15px;
+        }
+
+        .field select:disabled {
+            background: #e2e8f0;
+            cursor: not-allowed;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #1e40af;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #1e3a8a;
+        }
+
+        .reset-btn {
+            background: #64748b;
+        }
+
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            background: #eff6ff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: #1e3a8a;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .summary-item strong {
+            display: block;
+            font-size: 20px;
+            margin-top: 5px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #243b64;
+            color: white;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .grade {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .fail {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .back-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Student Performance Report</h1>
+            <p class="subtitle">
+                St. Martha Bethany Vidhyalaya
+            </p>
+        </div>
+
+        <a href="{% url 'exam_list' %}" class="back-btn">
+            ← Back to Examinations
+        </a>
+    </div>
+
+
+    <!-- FILTER SECTION -->
+
+    <div class="card">
+
+        <h3>Select Class, Section and Examination</h3>
+
+        <form method="GET" id="filterForm">
+
+            <div class="filter-grid">
+
+                <!-- CLASS -->
+
+                <div class="field">
+
+                    <label for="class_name">Select Class</label>
+
+                    <select name="class_name"
+                            id="class_name"
+                            onchange="classChanged()"
+                            {% if request.user.profile.role == 'STUDENT' %}disabled{% endif %}>
+
+                        <option value="">-- Select Class --</option>
+
+                        {% for class in classes %}
+                            <option value="{{ class }}"
+                                {% if selected_class == class %}selected{% endif %}>
+                                {{ class }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    {% if request.user.profile.role == 'STUDENT' %}
+                        <input type="hidden"
+                               name="class_name"
+                               value="{{ selected_class }}">
+                    {% endif %}
+
+                </div>
+
+
+                <!-- SECTION -->
+
+                <div class="field">
+
+                    <label for="section">Select Section</label>
+
+                    <select name="section"
+                            id="section"
+                            onchange="sectionChanged()"
+                            {% if not selected_class or request.user.profile.role == 'STUDENT' %}disabled{% endif %}>
+
+                        <option value="">-- Select Section --</option>
+
+                        {% for section in sections %}
+                            <option value="{{ section }}"
+                                {% if selected_section == section %}selected{% endif %}>
+                                Section {{ section }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    {% if request.user.profile.role == 'STUDENT' %}
+                        <input type="hidden"
+                               name="section"
+                               value="{{ selected_section }}">
+                    {% endif %}
+
+                </div>
+
+
+                <!-- EXAMINATION -->
+
+                <div class="field">
+
+                    <label for="exam_id">Select Examination</label>
+
+                    <select name="exam_id"
+                            id="exam_id"
+                            {% if not selected_class %}disabled{% endif %}>
+
+                        <option value="">
+                            {% if selected_class %}
+                                -- All Examinations --
+                            {% else %}
+                                -- Select Class First --
+                            {% endif %}
+                        </option>
+
+                        {% if selected_class %}
+                            {% for exam in exams %}
+                                <option value="{{ exam.id }}"
+                                    {% if selected_exam == exam.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ exam.name }} ({{ exam.academic_year }})
+                                </option>
+                            {% endfor %}
+                        {% endif %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="filter-actions">
+
+                <button type="submit" class="btn">
+                    View Performance Report
+                </button>
+
+                <a href="{% url 'student_performance_report' %}"
+                   class="btn reset-btn">
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- REPORT RESULTS -->
+
+    {% if selected_class and selected_section %}
+
+        <div class="card">
+
+            <h3>
+                Class {{ selected_class }} - Section {{ selected_section }}
+            </h3>
+
+            <div class="summary">
+
+                <div class="summary-item">
+                    Selected Class
+                    <strong>{{ selected_class }}</strong>
+                </div>
+
+                <div class="summary-item">
+                    Selected Section
+                    <strong>{{ selected_section }}</strong>
+                </div>
+
+                <div class="summary-item">
+                    Total Records
+                    <strong>{{ total_reports }}</strong>
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Examination</th>
+                            <th>Total Marks</th>
+                            <th>Obtained Marks</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for report in reports %}
+
+                            <tr>
+
+                                <td>
+                                    {{ report.student__first_name }}
+                                    {{ report.student__last_name }}
+                                </td>
+
+                                <td>{{ report.student__class_name }}</td>
+
+                                <td>{{ report.student__section }}</td>
+
+                                <td>{{ report.exam__name }}</td>
+
+                                <td>{{ report.total_marks }}</td>
+
+                                <td>{{ report.marks_obtained }}</td>
+
+                                <td>{{ report.percentage }}%</td>
+
+                                <td>
+                                    <span class="grade {% if report.grade == 'Fail' %}fail{% endif %}">
+                                        {{ report.grade }}
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="8" class="empty">
+                                    No examination results found for the selected filters.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    {% elif selected_class %}
+
+        <div class="card">
+            <p class="empty">
+                Please select a section to view its examination results.
+            </p>
+        </div>
+
+    {% else %}
+
+        <div class="card">
+            <p class="empty">
+                Please select a class first to view its examinations and results.
+            </p>
+        </div>
+
+    {% endif %}
+
+
+    <div class="footer">
+        SMBV ERP | Class-wise Student Academic Performance
+    </div>
+
+</div>
+
+
+<script>
+
+    function classChanged() {
+
+        const form = document.getElementById('filterForm');
+
+        // Clear old section and examination selections.
+        document.getElementById('section').value = '';
+        document.getElementById('exam_id').value = '';
+
+        form.submit();
+    }
+
+
+    function sectionChanged() {
+
+        const form = document.getElementById('filterForm');
+
+        // Clear old examination selection when section changes.
+        document.getElementById('exam_id').value = '';
+
+        form.submit();
+    }
+
+</script>
+
+</body>
+</html>

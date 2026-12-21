@@ -1,0 +1,276 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Defaulters | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .export-btn {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #15803d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 10px 0 20px;
+        }
+
+        .export-btn:hover {
+            background: #166534;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #dc2626;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .summary-card h2 {
+            font-size: 32px;
+            color: #dc2626;
+            margin-bottom: 8px;
+        }
+
+        .summary-card p {
+            color: #64748b;
+        }
+
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-card h2 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .warning {
+            display: inline-block;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 35px;
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 11px 18px;
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-btn:hover {
+            background: #1e40af;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .table-card {
+                padding: 15px;
+            }
+
+            .export-btn,
+            .back-btn {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Attendance Defaulters</h1>
+
+    <p class="subtitle">
+        Students with attendance below {{ threshold }}%.
+    </p>
+
+    <!-- EXPORT BUTTON -->
+
+    <a href="{% url 'export_attendance_defaulters_excel' %}"
+       class="export-btn">
+        ↓ Export Defaulters to Excel
+    </a>
+
+    <!-- SUMMARY -->
+
+    <div class="summary-card">
+
+        <h2>{{ total_defaulters }}</h2>
+
+        <p>
+            Total Students Below {{ threshold }}% Attendance
+        </p>
+
+    </div>
+
+    <!-- DEFAULTER TABLE -->
+
+    <div class="table-card">
+
+        <h2>Defaulter Student List</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Admission Number</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Total Records</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Late</th>
+                        <th>Attendance %</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in defaulter_data %}
+
+                    <tr>
+
+                        <td>
+                            {{ item.student__first_name }}
+                            {{ item.student__last_name }}
+                        </td>
+
+                        <td>{{ item.student__admission_number }}</td>
+
+                        <td>{{ item.student__class_name }}</td>
+
+                        <td>{{ item.student__section }}</td>
+
+                        <td>{{ item.total }}</td>
+
+                        <td>{{ item.present }}</td>
+
+                        <td>{{ item.absent }}</td>
+
+                        <td>{{ item.late }}</td>
+
+                        <td>
+                            <strong style="color:#dc2626;">
+                                {{ item.percentage }}%
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="warning">
+                                Low Attendance
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="10" class="no-data">
+                            Excellent! No attendance defaulters found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- BACK BUTTON -->
+
+    <a href="{% url 'attendance_list' %}" class="back-btn">
+        ← Back to Attendance
+    </a>
+
+</div>
+
+</body>
+</html>
+```

@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Analytics | SMBV ERP</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border-left: 5px solid #172554;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            color: #64748b;
+        }
+
+        .present {
+            border-left-color: #16a34a;
+        }
+
+        .absent {
+            border-left-color: #dc2626;
+        }
+
+        .late {
+            border-left-color: #f59e0b;
+        }
+
+        .percentage {
+            border-left-color: #2563eb;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            min-width: 0;
+        }
+
+        .chart-card h2 {
+            color: #172554;
+            margin-bottom: 20px;
+            font-size: 19px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+
+        .full-width {
+            margin-top: 20px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 11px 18px;
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-btn:hover {
+            background: #1e40af;
+        }
+
+        @media(max-width: 800px) {
+            body {
+                padding: 12px;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Attendance Analytics Dashboard</h1>
+
+    <p class="subtitle">
+        Monitor school attendance performance and statistics.
+    </p>
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2>{{ total_records }}</h2>
+            <p>Total Attendance Records</p>
+        </div>
+
+        <div class="stat-card present">
+            <h2>{{ present_count }}</h2>
+            <p>Total Present</p>
+        </div>
+
+        <div class="stat-card absent">
+            <h2>{{ absent_count }}</h2>
+            <p>Total Absent</p>
+        </div>
+
+        <div class="stat-card late">
+            <h2>{{ late_count }}</h2>
+            <p>Total Late</p>
+        </div>
+
+        <div class="stat-card percentage">
+            <h2>{{ attendance_percentage }}%</h2>
+            <p>Overall Attendance Rate</p>
+        </div>
+
+    </div>
+
+    <!-- FIRST TWO CHARTS -->
+
+    <div class="chart-grid">
+
+        <div class="chart-card">
+            <h2>Overall Attendance Distribution</h2>
+
+            <div class="chart-container">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Monthly Attendance Trends</h2>
+
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CLASS-WISE COMPARISON -->
+
+    <div class="chart-card full-width">
+
+        <h2>Class-wise Attendance Comparison</h2>
+
+        <div class="chart-container">
+            <canvas id="classChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- CLASS-WISE ATTENDANCE PERCENTAGE -->
+
+    <div class="chart-card full-width">
+
+        <h2>Class-wise Attendance Percentage</h2>
+
+        <div class="chart-container">
+            <canvas id="classPercentageChart"></canvas>
+        </div>
+
+    </div>
+
+    <a href="{% url 'attendance_list' %}" class="back-btn">
+        ← Back to Attendance
+    </a>
+
+</div>
+
+<!-- DJANGO CHART DATA -->
+
+{{ chart_data|json_script:"attendance-chart-data" }}
+
+<script>
+
+    // Read chart data safely from Django
+
+    const chartData = JSON.parse(
+        document.getElementById('attendance-chart-data').textContent
+    );
+
+
+    // Overall attendance distribution
+
+    new Chart(document.getElementById('attendanceChart'), {
+
+        type: 'doughnut',
+
+        data: {
+            labels: ['Present', 'Absent', 'Late'],
+
+            datasets: [{
+                data: [
+                    chartData.present_count,
+                    chartData.absent_count,
+                    chartData.late_count
+                ],
+
+                backgroundColor: [
+                    '#16a34a',
+                    '#dc2626',
+                    '#f59e0b'
+                ],
+
+                borderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+
+    });
+
+
+    // Monthly attendance trends
+
+    new Chart(document.getElementById('monthlyChart'), {
+
+        type: 'line',
+
+        data: {
+            labels: chartData.monthly_labels,
+
+            datasets: [
+
+                {
+                    label: 'Present',
+                    data: chartData.monthly_present,
+                    borderColor: '#16a34a',
+                    backgroundColor: '#16a34a',
+                    tension: 0.3
+                },
+
+                {
+                    label: 'Absent',
+                    data: chartData.monthly_absent,
+                    borderColor: '#dc2626',
+                    backgroundColor: '#dc2626',
+                    tension: 0.3
+                },
+
+                {
+                    label: 'Late',
+                    data: chartData.monthly_late,
+                    borderColor: '#f59e0b',
+                    backgroundColor: '#f59e0b',
+                    tension: 0.3
+                }
+
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+
+    });
+
+
+    // Class-wise attendance comparison
+
+    new Chart(document.getElementById('classChart'), {
+
+        type: 'bar',
+
+        data: {
+            labels: chartData.class_labels,
+
+            datasets: [
+
+                {
+                    label: 'Present',
+                    data: chartData.class_present,
+                    backgroundColor: '#16a34a'
+                },
+
+                {
+                    label: 'Absent',
+                    data: chartData.class_absent,
+                    backgroundColor: '#dc2626'
+                }
+
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+
+        }
+
+    });
+
+
+    // Class-wise attendance percentage
+
+    new Chart(document.getElementById('classPercentageChart'), {
+
+        type: 'bar',
+
+        data: {
+            labels: chartData.class_labels,
+
+            datasets: [{
+                label: 'Attendance Percentage (%)',
+                data: chartData.class_percentages,
+                backgroundColor: '#2563eb',
+                borderRadius: 5
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Attendance: ' + context.parsed.y + '%';
+                        }
+                    }
+                }
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

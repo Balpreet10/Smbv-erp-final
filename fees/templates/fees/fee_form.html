@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }} | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            color: #243047;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000010;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #2563eb20;
+        }
+
+        .errors {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .help {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .save {
+            background: #2563eb;
+            color: white;
+        }
+
+        .cancel {
+            background: #e2e8f0;
+            color: #243047;
+        }
+
+        .save:hover {
+            background: #1d4ed8;
+        }
+
+        .section-info {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #1e40af;
+            font-size: 13px;
+        }
+
+        .fee-info {
+            background: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #166534;
+            font-size: 13px;
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 22px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ title }}</h1>
+
+    <p class="subtitle">
+        St. Martha Bethany Vidhyalaya
+    </p>
+
+    <div class="section-info">
+        First select a Class and Section. The student list will
+        automatically show students from that section only.
+    </div>
+
+    <div class="fee-info" id="feeInfo">
+        Fee Structure matched. Amount and due date have been filled automatically.
+    </div>
+
+    <form method="POST" id="feeForm">
+
+        {% csrf_token %}
+
+        {% for field in form %}
+
+        <div class="field">
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% if field.name == 'student' %}
+                <div class="help">
+                    Select a student from the chosen class and section.
+                </div>
+            {% endif %}
+
+            {% if field.name == 'total_amount' %}
+                <div class="help">
+                    Automatically filled from Fee Structure when available.
+                    You can change it if required.
+                </div>
+            {% endif %}
+
+            {% for error in field.errors %}
+                <div class="errors">{{ error }}</div>
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            <div class="errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="buttons">
+
+            <button type="submit" class="btn save">
+                Save Fee
+            </button>
+
+            <a href="{% url 'fee_list' %}" class="btn cancel">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const classField = document.getElementById("id_school_class");
+    const studentField = document.getElementById("id_student");
+    const feeTypeField = document.getElementById("id_fee_type");
+    const amountField = document.getElementById("id_total_amount");
+    const dueDateField = document.getElementById("id_due_date");
+    const academicYearField = document.getElementById("id_academic_year");
+    const feeInfo = document.getElementById("feeInfo");
+
+    // RELOAD PAGE WHEN CLASS AND SECTION CHANGES
+
+    if (classField) {
+
+        classField.addEventListener("change", function () {
+
+            const selectedClass = this.value;
+
+            if (!selectedClass) {
+
+                if (studentField) {
+                    studentField.innerHTML =
+                        '<option value="">Select Class and Section first</option>';
+                    studentField.disabled = true;
+                }
+
+                return;
+            }
+
+            const currentUrl = new URL(window.location.href);
+
+            currentUrl.searchParams.set(
+                "school_class",
+                selectedClass
+            );
+
+            currentUrl.searchParams.delete("fee_type");
+            currentUrl.searchParams.delete("total_amount");
+            currentUrl.searchParams.delete("due_date");
+
+            window.location.href = currentUrl.toString();
+
+        });
+
+    }
+
+    // ENABLE STUDENT DROPDOWN AFTER CLASS SELECTION
+
+    if (studentField && classField && !classField.value) {
+
+        studentField.disabled = true;
+
+        studentField.innerHTML =
+            '<option value="">Select Class and Section first</option>';
+
+    }
+
+    if (classField && classField.value && studentField) {
+
+        studentField.disabled = false;
+
+    }
+
+    // RELOAD WHEN FEE TYPE CHANGES
+
+    if (feeTypeField) {
+
+        feeTypeField.addEventListener("change", function () {
+
+            if (!classField || !classField.value) {
+
+                alert("Please select Class and Section first.");
+
+                this.value = "";
+
+                return;
+            }
+
+            const currentUrl = new URL(window.location.href);
+
+            currentUrl.searchParams.set(
+                "school_class",
+                classField.value
+            );
+
+            currentUrl.searchParams.set(
+                "fee_type",
+                this.value
+            );
+
+            currentUrl.searchParams.delete("total_amount");
+            currentUrl.searchParams.delete("due_date");
+
+            window.location.href = currentUrl.toString();
+
+        });
+
+    }
+
+    // SHOW MATCHED FEE STRUCTURE MESSAGE
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (
+        urlParams.has("school_class") &&
+        urlParams.has("fee_type") &&
+        amountField &&
+        dueDateField &&
+        amountField.value &&
+        dueDateField.value
+    ) {
+
+        if (feeInfo) {
+            feeInfo.style.display = "block";
+        }
+
+    }
+
+});
+</script>
+
+</body>
+</html>

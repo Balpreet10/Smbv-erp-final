@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} - SMBV ERP</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #f3f5fa;
+            font-family: Arial, sans-serif;
+            color: #243047;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field label {
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            background: #f8fafc;
+        }
+
+        .photo-section {
+            margin-bottom: 25px;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .photo-section h3 {
+            margin-top: 0;
+        }
+
+        .photo-preview {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .current-photo {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            margin-top: 12px;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+        }
+
+        .actions {
+            margin-top: 25px;
+        }
+
+        button, .back {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SMBV ERP - Student Management</h2>
+</header>
+
+<div class="container">
+
+    <h2>{{ title }}</h2>
+
+    <p>Enter the student's information below.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- STUDENT PHOTO SECTION -->
+
+        <div class="photo-section">
+
+            <h3>Student Photograph</h3>
+
+            {% if form.instance.photo %}
+                <p>Currently uploaded photo:</p>
+
+                <img
+                    src="{{ form.instance.photo.url }}"
+                    class="current-photo"
+                    alt="Current student photo"
+                    id="currentPhoto"
+                >
+            {% endif %}
+
+            <div class="field">
+
+                <label for="{{ form.photo.id_for_label }}">
+                    Upload Student Photo
+                </label>
+
+                {{ form.photo }}
+
+                {% for error in form.photo.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+            <img
+                id="photoPreview"
+                class="photo-preview"
+                alt="Selected photo preview"
+            >
+
+        </div>
+
+        <!-- STUDENT DETAILS -->
+
+        <div class="form-grid">
+
+            {% for field in form %}
+
+                {% if field.name != 'photo' %}
+
+                <div class="field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <span class="error">{{ error }}</span>
+                    {% endfor %}
+
+                </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        <div class="actions">
+
+            <button type="submit">
+                Save Student
+            </button>
+
+            <a href="{% url 'student_list' %}" class="back">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    const photoInput = document.getElementById(
+        "{{ form.photo.id_for_label }}"
+    );
+
+    const photoPreview = document.getElementById("photoPreview");
+
+    if (photoInput) {
+        photoInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (file && file.type.startsWith("image/")) {
+
+                photoPreview.src = URL.createObjectURL(file);
+                photoPreview.style.display = "block";
+
+            } else {
+
+                photoPreview.removeAttribute("src");
+                photoPreview.style.display = "none";
+
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Class | SMBV ERP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            margin: 0;
+            padding: 50px 20px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #dc3545;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        button, a {
+            display: inline-block;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            margin: 8px 4px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #dc3545;
+            color: white;
+        }
+
+        a {
+            background: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Delete Class?</h2>
+
+    <p>
+        Are you sure you want to delete
+        <strong>Class {{ school_class.class_name }}
+        - Section {{ school_class.section }}</strong>?
+    </p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">Yes, Delete</button>
+
+        <a href="{% url 'class_list' %}">Cancel</a>
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,793 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Attendance | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 25px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        /* DASHBOARD BUTTON */
+        .dashboard-btn {
+            display: inline-block;
+            background: #172554;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 18px;
+            transition: 0.3s;
+        }
+
+        .dashboard-btn:hover {
+            background: #1e40af;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            color: #172554;
+            margin-bottom: 7px;
+        }
+
+        .header p {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 22px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        select, input[type="date"], input[type="text"] {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .filter-btn, .save-btn {
+            background: #172554;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filter-btn:hover, .save-btn:hover {
+            background: #1e40af;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 5px solid #172554;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .stat h3 {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 9px;
+        }
+
+        .stat strong {
+            font-size: 27px;
+        }
+
+        .stat.present {
+            border-color: #16a34a;
+        }
+
+        .stat.absent {
+            border-color: #dc2626;
+        }
+
+        .student-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .student-heading h2 {
+            color: #172554;
+            font-size: 20px;
+        }
+
+        .student-count {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .student-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .student-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .student-meta {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .attendance-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .status-input {
+            display: none;
+        }
+
+        .circle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            background: white;
+            color: #64748b;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .circle-btn.present.active {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: white;
+        }
+
+        .circle-btn.absent.active {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: white;
+        }
+
+        .other-btn {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .other-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .other-status {
+            min-width: 85px;
+            font-size: 11px;
+            color: #64748b;
+            text-align: right;
+        }
+
+        .remarks {
+            max-width: 200px;
+        }
+
+        .remarks input {
+            padding: 7px;
+            font-size: 12px;
+        }
+
+        .save-area {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .save-btn {
+            padding: 14px 28px;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: #64748b;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            width: 100%;
+            max-width: 350px;
+            border-radius: 12px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 17px;
+            color: #172554;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .cancel-btn {
+            padding: 10px 15px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .filters, .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .student-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .attendance-controls {
+                width: 100%;
+            }
+
+            .other-status {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- DASHBOARD BUTTON -->
+    <a href="/" class="dashboard-btn">
+        🏠 Back to Dashboard
+    </a>
+
+    <div class="header">
+        <h1>Class Attendance</h1>
+        <p>Mark attendance for the complete class in one place.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- FILTER SECTION -->
+
+    <div class="card">
+
+        <form method="GET" id="filterForm">
+
+            <div class="filters">
+
+                <div>
+                    <label>Select Class</label>
+
+                    <select name="class_name"
+                            id="classSelect"
+                            required>
+
+                        <option value="">Choose Class</option>
+
+                        {% for class in classes %}
+                            <option value="{{ class }}"
+                                {% if selected_class == class %}selected{% endif %}>
+                                {{ class }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Select Section</label>
+
+                    <select name="section"
+                            id="sectionSelect"
+                            {% if not selected_class %}disabled{% endif %}>
+
+                        <option value="">Choose Section</option>
+
+                        {% for section in sections %}
+                            <option value="{{ section }}"
+                                {% if selected_section == section %}selected{% endif %}>
+                                {{ section }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Attendance Date</label>
+
+                    <input type="date"
+                           name="attendance_date"
+                           id="attendanceDate"
+                           value="{{ selected_date }}"
+                           required>
+                </div>
+
+            </div>
+
+            <div style="margin-top:18px;">
+                <button type="submit" class="filter-btn">
+                    Load Students
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- SUMMARY: ONLY AFTER SAVE -->
+
+    {% if show_summary %}
+
+        <div class="stats">
+
+            <div class="stat">
+                <h3>Total Students</h3>
+                <strong>{{ total_students }}</strong>
+            </div>
+
+            <div class="stat present">
+                <h3>Present</h3>
+                <strong>{{ present_count }}</strong>
+            </div>
+
+            <div class="stat absent">
+                <h3>Absent</h3>
+                <strong>{{ absent_count }}</strong>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    {% if selected_class and selected_section %}
+
+        <!-- STUDENT ATTENDANCE FORM -->
+
+        <form method="POST" id="attendanceForm">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="class_name"
+                   value="{{ selected_class }}">
+
+            <input type="hidden"
+                   name="section"
+                   value="{{ selected_section }}">
+
+            <input type="hidden"
+                   name="attendance_date"
+                   value="{{ selected_date }}">
+
+            <div class="card">
+
+                <div class="student-heading">
+
+                    <h2>
+                        Class {{ selected_class }} -
+                        Section {{ selected_section }}
+                    </h2>
+
+                    <span class="student-count">
+                        {{ total_students }} Active Students
+                    </span>
+
+                </div>
+
+                {% if student_rows %}
+
+                    {% for row in student_rows %}
+
+                        <div class="student-row"
+                             data-student="{{ row.student.id }}">
+
+                            <div class="student-info">
+
+                                <div class="avatar">
+                                    {{ row.student.first_name|first|upper }}
+                                </div>
+
+                                <div>
+
+                                    <div class="student-name">
+                                        {{ row.student.first_name }}
+                                        {{ row.student.last_name }}
+                                    </div>
+
+                                    <div class="student-meta">
+                                        Admission No:
+                                        {{ row.student.admission_number }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="attendance-controls">
+
+                                <input type="hidden"
+                                       class="status-input"
+                                       name="status_{{ row.student.id }}"
+                                       value="{{ row.status }}">
+
+                                <button type="button"
+                                        class="circle-btn present"
+                                        data-status="Present">
+                                    P
+                                </button>
+
+                                <button type="button"
+                                        class="circle-btn absent"
+                                        data-status="Absent">
+                                    A
+                                </button>
+
+                                <button type="button"
+                                        class="other-btn">
+                                    Other Status
+                                </button>
+
+                                <span class="other-status">
+                                    {% if row.status == 'Late' or row.status == 'On Duty' or row.status == 'Leave' %}
+                                        {{ row.status }}
+                                    {% endif %}
+                                </span>
+
+                                <div class="remarks">
+
+                                    <input type="text"
+                                           name="remarks_{{ row.student.id }}"
+                                           placeholder="Remarks (optional)"
+                                           value="{{ row.remarks }}">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="save-area">
+
+                        <button type="submit" class="save-btn">
+                            Save Class Attendance
+                        </button>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No active students found in this class and section.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    {% else %}
+
+        <div class="card empty">
+            Select a class, section and date, then click Load Students.
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ADDITIONAL STATUS MODAL -->
+
+<div class="modal" id="statusModal">
+
+    <div class="modal-content">
+
+        <h3>Select Attendance Status</h3>
+
+        <label>Additional Status</label>
+
+        <select id="otherStatusSelect">
+            <option value="Late">Late</option>
+            <option value="On Duty">On Duty</option>
+            <option value="Leave">Leave</option>
+        </select>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="cancel-btn"
+                    id="cancelModal">
+                Cancel
+            </button>
+
+            <button type="button"
+                    class="filter-btn"
+                    id="applyStatus">
+                Apply
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // AUTOMATIC CLASS SECTION LOADING
+
+    const classSelect = document.getElementById('classSelect');
+    const sectionSelect = document.getElementById('sectionSelect');
+    const filterForm = document.getElementById('filterForm');
+
+    classSelect.addEventListener('change', function () {
+        sectionSelect.value = '';
+        filterForm.submit();
+    });
+
+
+    // ATTENDANCE STATUS
+
+    let currentRow = null;
+
+    const modal = document.getElementById('statusModal');
+    const statusSelect = document.getElementById('otherStatusSelect');
+
+
+    function updateRow(row, status) {
+
+        const statusInput = row.querySelector('.status-input');
+        const presentButton = row.querySelector('.present');
+        const absentButton = row.querySelector('.absent');
+        const otherStatus = row.querySelector('.other-status');
+
+        statusInput.value = status;
+
+        presentButton.classList.remove('active');
+        absentButton.classList.remove('active');
+
+        if (status === 'Present') {
+            presentButton.classList.add('active');
+            otherStatus.textContent = '';
+
+        } else if (status === 'Absent') {
+            absentButton.classList.add('active');
+            otherStatus.textContent = '';
+
+        } else {
+            otherStatus.textContent = status;
+        }
+    }
+
+
+    // INITIALIZE STUDENT ROWS
+
+    document.querySelectorAll('.student-row').forEach(row => {
+
+        const statusInput = row.querySelector('.status-input');
+
+        updateRow(row, statusInput.value);
+
+        row.querySelectorAll('.circle-btn').forEach(button => {
+
+            button.addEventListener('click', function () {
+                updateRow(row, this.dataset.status);
+            });
+
+        });
+
+        row.querySelector('.other-btn').addEventListener('click', function () {
+
+            currentRow = row;
+
+            const currentStatus = statusInput.value;
+
+            if (
+                currentStatus === 'Late' ||
+                currentStatus === 'On Duty' ||
+                currentStatus === 'Leave'
+            ) {
+                statusSelect.value = currentStatus;
+            } else {
+                statusSelect.value = 'Late';
+            }
+
+            modal.classList.add('show');
+
+        });
+
+    });
+
+
+    // CANCEL MODAL
+
+    document.getElementById('cancelModal').addEventListener('click', function () {
+
+        modal.classList.remove('show');
+        currentRow = null;
+
+    });
+
+
+    // APPLY OTHER STATUS
+
+    document.getElementById('applyStatus').addEventListener('click', function () {
+
+        if (currentRow) {
+            updateRow(currentRow, statusSelect.value);
+        }
+
+        modal.classList.remove('show');
+        currentRow = null;
+
+    });
+
+
+    // CLOSE MODAL OUTSIDE
+
+    modal.addEventListener('click', function (event) {
+
+        if (event.target === modal) {
+            modal.classList.remove('show');
+            currentRow = null;
+        }
+
+    });
+
+
+    // VALIDATE SAVE
+
+    const attendanceForm = document.getElementById('attendanceForm');
+
+    if (attendanceForm) {
+
+        attendanceForm.addEventListener('submit', function (event) {
+
+            const rows = document.querySelectorAll('.student-row');
+
+            if (rows.length === 0) {
+                event.preventDefault();
+                alert('No students available.');
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

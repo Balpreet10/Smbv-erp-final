@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Examination | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .warning {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: #172554;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .exam-details {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #334155;
+            line-height: 1.8;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #b91c1c;
+        }
+
+        .cancel {
+            display: inline-block;
+            margin-left: 12px;
+            color: #475569;
+            text-decoration: none;
+        }
+
+        .cancel:hover {
+            color: #1e40af;
+        }
+
+        @media(max-width: 480px) {
+            .card {
+                padding: 25px 18px;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .cancel {
+                margin: 15px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="warning">⚠️</div>
+
+    <h2>Delete Examination?</h2>
+
+    <p>
+        Are you sure you want to delete this examination?
+        This action cannot be undone.
+    </p>
+
+    <div class="exam-details">
+
+        <strong>{{ exam.name }}</strong><br>
+
+        Class: {{ exam.class_name }}<br>
+
+        Academic Year: {{ exam.academic_year }}<br>
+
+        Start Date: {{ exam.start_date }}<br>
+
+        End Date: {{ exam.end_date }}
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit">
+            Yes, Delete Examination
+        </button>
+
+        <a href="{% url 'exam_list' %}" class="cancel">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

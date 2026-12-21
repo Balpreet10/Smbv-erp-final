@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subjects | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            color: #253858;
+            margin-bottom: 8px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .dashboard-btn {
+            background: #172554;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-btn:hover {
+            background: #1e40af;
+        }
+
+        .filter-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .filter-heading {
+            font-size: 16px;
+            font-weight: bold;
+            color: #253858;
+            margin-bottom: 14px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .reset-btn {
+            background: #475569;
+            color: white;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .reset-btn:hover {
+            background: #334155;
+        }
+
+        .result-count {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .edit {
+            color: #2563eb;
+            margin-right: 10px;
+        }
+
+        .delete {
+            color: #dc3545;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1e40af;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 15px;
+                overflow-x: auto;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .reset-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- DASHBOARD BUTTON -->
+
+    <a href="/" class="dashboard-btn">
+        🏠 Back to Dashboard
+    </a>
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="top">
+
+        <div>
+            <h2>
+                {% if request.user.profile.role == 'STUDENT' %}
+                    School Subjects
+                {% elif request.user.profile.role == 'TEACHER' %}
+                    Subject Records
+                {% else %}
+                    Subject Management
+                {% endif %}
+            </h2>
+        </div>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+
+            <a href="{% url 'subject_add' %}" class="btn">
+                + Add Subject
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER SECTION -->
+
+    <div class="filter-card">
+
+        <div class="filter-heading">
+            Search and Filter Subjects
+        </div>
+
+        <div class="filters">
+
+            <div class="filter-group">
+
+                <label for="subjectSearch">
+                    Search Subject
+                </label>
+
+                <input type="text"
+                       id="subjectSearch"
+                       placeholder="Search by subject name or code...">
+
+            </div>
+
+
+            <div class="filter-group">
+
+                <label for="classFilter">
+                    Filter by Class
+                </label>
+
+                <select id="classFilter">
+
+                    <option value="">All Classes</option>
+
+                </select>
+
+            </div>
+
+
+            <button type="button"
+                    class="reset-btn"
+                    id="resetFilters">
+
+                Reset Filters
+
+            </button>
+
+        </div>
+
+        <div class="result-count" id="resultCount">
+            Showing all subjects
+        </div>
+
+    </div>
+
+
+    <!-- SUBJECT TABLE -->
+
+    <table id="subjectTable">
+
+        <thead>
+
+            <tr>
+
+                <th>Subject Name</th>
+                <th>Subject Code</th>
+                <th>Class</th>
+
+                {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+                    <th>Actions</th>
+                {% endif %}
+
+            </tr>
+
+        </thead>
+
+
+        <tbody id="subjectTableBody">
+
+            {% for subject in subjects %}
+
+                <tr class="subject-row">
+
+                    <td class="subject-name">
+                        {{ subject.subject_name }}
+                    </td>
+
+                    <td class="subject-code">
+                        {{ subject.subject_code }}
+                    </td>
+
+                    <td class="subject-class">
+                        {{ subject.class_name }}
+                    </td>
+
+
+                    {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+
+                        <td>
+
+                            <a href="{% url 'subject_edit' subject.pk %}"
+                               class="edit">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'subject_delete' subject.pk %}"
+                               class="delete">
+                                Delete
+                            </a>
+
+                        </td>
+
+                    {% endif %}
+
+                </tr>
+
+            {% empty %}
+
+                <tr class="empty-row">
+
+                    <td colspan="4" class="empty">
+                        No subjects added yet.
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+
+    <!-- NO SEARCH RESULTS MESSAGE -->
+
+    <div id="noResults"
+         class="empty"
+         style="display:none;">
+
+        No matching subjects found.
+
+    </div>
+
+
+    <!-- BACK BUTTON -->
+
+    <a href="{% url 'academics_dashboard' %}" class="back">
+        ← Back to Academics Dashboard
+    </a>
+
+</div>
+
+
+<!-- JAVASCRIPT FILTER FUNCTIONALITY -->
+
+<script>
+
+    const subjectSearch = document.getElementById('subjectSearch');
+
+    const classFilter = document.getElementById('classFilter');
+
+    const resetFilters = document.getElementById('resetFilters');
+
+    const subjectRows = document.querySelectorAll('.subject-row');
+
+    const resultCount = document.getElementById('resultCount');
+
+    const noResults = document.getElementById('noResults');
+
+
+    // =====================================
+    // LOAD UNIQUE CLASSES INTO DROPDOWN
+    // =====================================
+
+    const classes = new Set();
+
+    subjectRows.forEach(row => {
+
+        const className = row.querySelector('.subject-class')
+            .textContent.trim();
+
+        if (className) {
+            classes.add(className);
+        }
+
+    });
+
+
+    [...classes]
+        .sort((a, b) => a.localeCompare(b, undefined, {
+            numeric: true
+        }))
+        .forEach(className => {
+
+            const option = document.createElement('option');
+
+            option.value = className.toLowerCase();
+
+            option.textContent = 'Class ' + className;
+
+            classFilter.appendChild(option);
+
+        });
+
+
+    // =====================================
+    // FILTER SUBJECTS
+    // =====================================
+
+    function filterSubjects() {
+
+        const searchValue = subjectSearch.value
+            .trim()
+            .toLowerCase();
+
+        const selectedClass = classFilter.value;
+
+        let visibleCount = 0;
+
+        subjectRows.forEach(row => {
+
+            const subjectName = row.querySelector('.subject-name')
+                .textContent.toLowerCase();
+
+            const subjectCode = row.querySelector('.subject-code')
+                .textContent.toLowerCase();
+
+            const subjectClass = row.querySelector('.subject-class')
+                .textContent.trim().toLowerCase();
+
+
+            const matchesSearch =
+                subjectName.includes(searchValue) ||
+                subjectCode.includes(searchValue);
+
+            const matchesClass =
+                selectedClass === '' ||
+                subjectClass === selectedClass;
+
+
+            if (matchesSearch && matchesClass) {
+
+                row.style.display = '';
+
+                visibleCount++;
+
+            } else {
+
+                row.style.display = 'none';
+
+            }
+
+        });
+
+
+        resultCount.textContent =
+            'Showing ' + visibleCount + ' of ' +
+            subjectRows.length + ' subjects';
+
+
+        if (visibleCount === 0 && subjectRows.length > 0) {
+
+            noResults.style.display = 'block';
+
+        } else {
+
+            noResults.style.display = 'none';
+
+        }
+
+    }
+
+
+    // =====================================
+    // SEARCH EVENT
+    // =====================================
+
+    subjectSearch.addEventListener('input', filterSubjects);
+
+
+    // =====================================
+    // CLASS FILTER EVENT
+    // =====================================
+
+    classFilter.addEventListener('change', filterSubjects);
+
+
+    // =====================================
+    // RESET FILTERS
+    // =====================================
+
+    resetFilters.addEventListener('click', function () {
+
+        subjectSearch.value = '';
+
+        classFilter.value = '';
+
+        filterSubjects();
+
+    });
+
+
+    // INITIAL RESULT COUNT
+
+    filterSubjects();
+
+</script>
+
+</body>
+</html>

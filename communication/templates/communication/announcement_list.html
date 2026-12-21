@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            color: #253858;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .edit {
+            color: #2563eb;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .delete {
+            color: #dc3545;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 25px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #1e40af;
+            text-decoration: none;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+
+        <h2>School Announcements</h2>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+
+            <a href="{% url 'announcement_add' %}" class="btn">
+                + Add Announcement
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Message</th>
+
+                {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+                    <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for announcement in announcements %}
+
+            <tr>
+                <td>{{ announcement.title }}</td>
+
+                <td>{{ announcement.category }}</td>
+
+                <td>{{ announcement.announcement_date }}</td>
+
+                <td>{{ announcement.message|truncatewords:12 }}</td>
+
+                {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
+
+                    <td>
+                        <a href="{% url 'announcement_edit' announcement.pk %}" class="edit">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'announcement_delete' announcement.pk %}" class="delete">
+                            Delete
+                        </a>
+                    </td>
+
+                {% endif %}
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5" class="empty">
+                    No announcements available yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <a href="{% if request.user.is_superuser or request.user.is_staff %}{% url 'admin_dashboard' %}{% elif request.user.profile.role == 'STUDENT' %}{% url 'student_dashboard' %}{% elif request.user.profile.role == 'TEACHER' %}{% url 'teacher_dashboard' %}{% else %}{% url 'admin_dashboard' %}{% endif %}"
+       class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

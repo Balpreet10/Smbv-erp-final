@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Class Records | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .dashboard-btn {
+            display: inline-block;
+            background: #172554;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-btn:hover {
+            background: #1e40af;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #1e40af;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        /* FILTER SECTION */
+
+        .filter-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .filter-title {
+            color: #172554;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .reset-btn {
+            background: #475569;
+            color: white;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .reset-btn:hover {
+            background: #334155;
+        }
+
+        .result-count {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* TABLE */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        .edit {
+            color: #2563eb;
+            text-decoration: none;
+            margin-right: 12px;
+        }
+
+        .delete {
+            color: #dc2626;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            .filter-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .reset-btn {
+                width: 100%;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- DASHBOARD BUTTON -->
+
+    <a href="/" class="dashboard-btn">
+        🏠 Back to Dashboard
+    </a>
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="header">
+
+        <div>
+            <h1>
+                {% if request.user.profile.role == 'STUDENT' %}
+                    School Classes
+                {% elif request.user.profile.role == 'TEACHER' %}
+                    Class Records
+                {% else %}
+                    Manage Classes
+                {% endif %}
+            </h1>
+
+            <p class="subtitle">
+                St. Martha Bethany Vidhyalaya
+            </p>
+        </div>
+
+        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+
+            <a href="{% url 'class_add' %}" class="btn">
+                + Add Class
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- CLASS RECORDS CARD -->
+
+    <div class="card">
+
+        <h3>Class Records</h3>
+
+
+        <!-- FILTER SECTION -->
+
+        <div class="filter-card">
+
+            <div class="filter-title">
+                Search and Filter Classes
+            </div>
+
+            <div class="filters">
+
+                <!-- SEARCH CLASS -->
+
+                <div class="filter-group">
+
+                    <label for="classSearch">
+                        Search Class
+                    </label>
+
+                    <input type="text"
+                           id="classSearch"
+                           placeholder="Enter class number...">
+
+                </div>
+
+
+                <!-- FILTER SECTION -->
+
+                <div class="filter-group">
+
+                    <label for="sectionFilter">
+                        Filter by Section
+                    </label>
+
+                    <select id="sectionFilter">
+
+                        <option value="">
+                            All Sections
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SEARCH TEACHER -->
+
+                <div class="filter-group">
+
+                    <label for="teacherSearch">
+                        Search Class Teacher
+                    </label>
+
+                    <input type="text"
+                           id="teacherSearch"
+                           placeholder="Enter teacher name...">
+
+                </div>
+
+
+                <!-- FILTER ACADEMIC YEAR -->
+
+                <div class="filter-group">
+
+                    <label for="yearFilter">
+                        Filter by Academic Year
+                    </label>
+
+                    <select id="yearFilter">
+
+                        <option value="">
+                            All Academic Years
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="filter-actions">
+
+                <button type="button"
+                        class="reset-btn"
+                        id="resetFilters">
+
+                    Reset Filters
+
+                </button>
+
+                <span class="result-count" id="resultCount">
+                    Showing all classes
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CLASS TABLE -->
+
+        <table id="classTable">
+
+            <thead>
+
+                <tr>
+
+                    <th>Class</th>
+                    <th>Section</th>
+                    <th>Class Teacher</th>
+                    <th>Academic Year</th>
+
+                    {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+                        <th>Actions</th>
+                    {% endif %}
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="classTableBody">
+
+                {% for school_class in classes %}
+
+                    <tr class="class-row">
+
+                        <td class="class-name">
+                            {{ school_class.class_name }}
+                        </td>
+
+                        <td class="section-name">
+                            {{ school_class.section }}
+                        </td>
+
+                        <td class="teacher-name">
+                            {{ school_class.class_teacher|default:"Not Assigned" }}
+                        </td>
+
+                        <td class="academic-year">
+                            {{ school_class.academic_year }}
+                        </td>
+
+
+                        {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' %}
+
+                            <td>
+
+                                <a href="{% url 'class_edit' school_class.pk %}"
+                                   class="edit">
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'class_delete' school_class.pk %}"
+                                   class="delete">
+                                    Delete
+                                </a>
+
+                            </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr class="empty-row">
+
+                        <td colspan="5" class="empty">
+                            No classes added yet.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+
+        <!-- NO MATCHING RECORDS -->
+
+        <div id="noResults"
+             class="empty"
+             style="display:none;">
+
+            No matching class records found.
+
+        </div>
+
+
+        <!-- BOTTOM BUTTON -->
+
+        <div class="actions">
+
+            <a href="{% url 'academics_dashboard' %}"
+               class="btn btn-secondary">
+
+                Back to Academics
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FILTER JAVASCRIPT -->
+
+<script>
+
+    const classSearch = document.getElementById('classSearch');
+
+    const sectionFilter = document.getElementById('sectionFilter');
+
+    const teacherSearch = document.getElementById('teacherSearch');
+
+    const yearFilter = document.getElementById('yearFilter');
+
+    const resetFilters = document.getElementById('resetFilters');
+
+    const resultCount = document.getElementById('resultCount');
+
+    const noResults = document.getElementById('noResults');
+
+    const classRows = document.querySelectorAll('.class-row');
+
+
+    // =====================================
+    // LOAD UNIQUE SECTIONS AND YEARS
+    // =====================================
+
+    const sections = new Set();
+
+    const academicYears = new Set();
+
+
+    classRows.forEach(row => {
+
+        const section = row.querySelector('.section-name')
+            .textContent.trim();
+
+        const year = row.querySelector('.academic-year')
+            .textContent.trim();
+
+        if (section) {
+            sections.add(section);
+        }
+
+        if (year) {
+            academicYears.add(year);
+        }
+
+    });
+
+
+    // LOAD SECTION DROPDOWN
+
+    [...sections].sort().forEach(section => {
+
+        const option = document.createElement('option');
+
+        option.value = section.toLowerCase();
+
+        option.textContent = section;
+
+        sectionFilter.appendChild(option);
+
+    });
+
+
+    // LOAD ACADEMIC YEAR DROPDOWN
+
+    [...academicYears].sort().forEach(year => {
+
+        const option = document.createElement('option');
+
+        option.value = year.toLowerCase();
+
+        option.textContent = year;
+
+        yearFilter.appendChild(option);
+
+    });
+
+
+    // =====================================
+    // FILTER CLASS RECORDS
+    // =====================================
+
+    function filterClasses() {
+
+        const searchClass = classSearch.value
+            .trim()
+            .toLowerCase();
+
+        const searchTeacher = teacherSearch.value
+            .trim()
+            .toLowerCase();
+
+        const selectedSection = sectionFilter.value;
+
+        const selectedYear = yearFilter.value;
+
+        let visibleCount = 0;
+
+
+        classRows.forEach(row => {
+
+            const className = row.querySelector('.class-name')
+                .textContent.trim().toLowerCase();
+
+            const section = row.querySelector('.section-name')
+                .textContent.trim().toLowerCase();
+
+            const teacher = row.querySelector('.teacher-name')
+                .textContent.trim().toLowerCase();
+
+            const year = row.querySelector('.academic-year')
+                .textContent.trim().toLowerCase();
+
+
+            const matchesClass =
+                className.includes(searchClass);
+
+            const matchesSection =
+                selectedSection === '' ||
+                section === selectedSection;
+
+            const matchesTeacher =
+                teacher.includes(searchTeacher);
+
+            const matchesYear =
+                selectedYear === '' ||
+                year === selectedYear;
+
+
+            if (
+                matchesClass &&
+                matchesSection &&
+                matchesTeacher &&
+                matchesYear
+            ) {
+
+                row.style.display = '';
+
+                visibleCount++;
+
+            } else {
+
+                row.style.display = 'none';
+
+            }
+
+        });
+
+
+        // UPDATE RESULT COUNT
+
+        resultCount.textContent =
+            'Showing ' + visibleCount +
+            ' of ' + classRows.length + ' classes';
+
+
+        // SHOW NO RESULTS MESSAGE
+
+        if (visibleCount === 0 && classRows.length > 0) {
+
+            noResults.style.display = 'block';
+
+        } else {
+
+            noResults.style.display = 'none';
+
+        }
+
+    }
+
+
+    // =====================================
+    // SEARCH EVENTS
+    // =====================================
+
+    classSearch.addEventListener('input', filterClasses);
+
+    teacherSearch.addEventListener('input', filterClasses);
+
+
+    // =====================================
+    // DROPDOWN EVENTS
+    // =====================================
+
+    sectionFilter.addEventListener('change', filterClasses);
+
+    yearFilter.addEventListener('change', filterClasses);
+
+
+    // =====================================
+    // RESET ALL FILTERS
+    // =====================================
+
+    resetFilters.addEventListener('click', function () {
+
+        classSearch.value = '';
+
+        teacherSearch.value = '';
+
+        sectionFilter.value = '';
+
+        yearFilter.value = '';
+
+        filterClasses();
+
+    });
+
+
+    // INITIALIZE FILTERS
+
+    filterClasses();
+
+</script>
+
+</body>
+</html>

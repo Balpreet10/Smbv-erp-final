@@ -1,0 +1,823 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SMBV School ERP | Admin Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            color: #253858;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #172554;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 15px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo-image {
+            width: 115px;
+            height: 115px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .logo-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 5px;
+        }
+
+        .logo h2 {
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .logo p {
+            color: #bfdbfe;
+            font-size: 12px;
+        }
+
+        .menu-title {
+            color: #93c5fd;
+            font-size: 11px;
+            margin: 22px 10px 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover {
+            background: #1e40af;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            color: #1e293b;
+        }
+
+        .topbar p {
+            color: #64748b;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .account-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .admin-badge {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: #334155;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            color: #1e40af;
+            font-size: 27px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .chart-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 0;
+        }
+
+        .chart-box h3 {
+            color: #334155;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+        }
+
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .attendance-box {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 9px;
+        }
+
+        .attendance-box p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .attendance-box h3 {
+            font-size: 23px;
+            color: #1e40af;
+        }
+
+        .fee-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .fee-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 9px;
+        }
+
+        .fee-box p {
+            color: #64748b;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .fee-box h3 {
+            color: #1e40af;
+            font-size: 22px;
+        }
+
+        .announcement-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .announcement-header h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .announcement-header p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .announcement-btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .announcement-count {
+            background: #eff6ff;
+            padding: 14px 18px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .announcement-count strong {
+            color: #2563eb;
+            font-size: 18px;
+        }
+
+        .announcement-card {
+            display: flex;
+            gap: 15px;
+            padding: 18px;
+            border: 1px solid #e8edf5;
+            border-radius: 9px;
+            margin-bottom: 12px;
+        }
+
+        .announcement-icon {
+            background: #eaf1ff;
+            min-width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .announcement-content {
+            flex: 1;
+        }
+
+        .announcement-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .announcement-title-row h3 {
+            font-size: 16px;
+        }
+
+        .announcement-category {
+            background: #e8f0ff;
+            color: #2563eb;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .announcement-content p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .announcement-content small {
+            color: #8993a3;
+            font-size: 12px;
+        }
+
+        .announcement-empty {
+            text-align: center;
+            padding: 30px;
+            color: #8993a3;
+        }
+
+        @media(max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .attendance-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .cards,
+            .attendance-grid,
+            .fee-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .announcement-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .announcement-title-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ADMIN SIDEBAR -->
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <div class="logo-image">
+            <img
+                src="{% static 'images/school_logo.png' %}"
+                alt="School Logo"
+            >
+        </div>
+
+        <h2>SMBV ERP</h2>
+        <p>School Management System</p>
+
+    </div>
+
+    <a href="/">🏠 Dashboard</a>
+
+    <p class="menu-title">Administration</p>
+
+    <a href="{% url 'student_list' %}">👨‍🎓 Students</a>
+    <a href="{% url 'teacher_list' %}">👩‍🏫 Teachers</a>
+    <a href="{% url 'attendance_list' %}">📋 Attendance</a>
+
+    <p class="menu-title">Finance</p>
+
+    <a href="{% url 'fee_list' %}">💰 Fees</a>
+
+    <p class="menu-title">Academics</p>
+
+    <a href="{% url 'exam_list' %}">📝 Examinations</a>
+    <a href="{% url 'academics_dashboard' %}">📚 Academics</a>
+
+    <p class="menu-title">Communication</p>
+
+    <a href="{% url 'announcement_list' %}">📢 Announcements</a>
+
+    <a href="{% url 'attendance_notification_list' %}">
+        ⚠️ Attendance Notifications
+    </a>
+
+    <p class="menu-title">Account</p>
+
+    <a href="/admin/">⚙ Administration Panel</a>
+
+</div>
+
+<!-- MAIN DASHBOARD -->
+
+<div class="main">
+
+    <div class="topbar">
+
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Welcome to St. Martha Bethany Vidhyalaya</p>
+        </div>
+
+        <div class="account-actions">
+
+            <div class="admin-badge">
+                👤 {{ request.user.username }}
+            </div>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+
+                <button type="submit" class="logout-btn">
+                    ↪ Logout
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- MAIN CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Students</p>
+            <h2>{{ total_students }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Teachers</p>
+            <h2>{{ total_teachers }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Attendance Records</p>
+            <h2>{{ total_attendance }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Announcements</p>
+            <h2>{{ total_announcements }}</h2>
+        </div>
+
+    </div>
+
+    <!-- DASHBOARD ANALYTICS -->
+
+    <div class="section">
+
+        <h2>Dashboard Analytics</h2>
+
+        <div class="chart-grid">
+
+            <div class="chart-box">
+
+                <h3>Attendance Analysis</h3>
+
+                <div class="chart-container">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="chart-box">
+
+                <h3>Fees Analysis</h3>
+
+                <div class="chart-container">
+                    <canvas id="feesChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE OVERVIEW -->
+
+    <div class="section">
+
+        <h2>Attendance Overview</h2>
+
+        <div class="attendance-grid">
+
+            <div class="attendance-box">
+                <p>Total Records</p>
+                <h3>{{ total_attendance }}</h3>
+            </div>
+
+            <div class="attendance-box">
+                <p>Present</p>
+                <h3>{{ present_count }}</h3>
+            </div>
+
+            <div class="attendance-box">
+                <p>Absent</p>
+                <h3>{{ absent_count }}</h3>
+            </div>
+
+            <div class="attendance-box">
+                <p>Late</p>
+                <h3>{{ late_count }}</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FEES OVERVIEW -->
+
+    <div class="section">
+
+        <h2>Fees Overview</h2>
+
+        <div class="fee-grid">
+
+            <div class="fee-box">
+                <p>Total Fees</p>
+                <h3>₹{{ total_fees }}</h3>
+            </div>
+
+            <div class="fee-box">
+                <p>Total Collected</p>
+                <h3>₹{{ total_collected }}</h3>
+            </div>
+
+            <div class="fee-box">
+                <p>Pending Fees</p>
+                <h3>₹{{ pending_fees }}</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LATEST ANNOUNCEMENTS -->
+
+    <div class="announcement-section">
+
+        <div class="announcement-header">
+
+            <div>
+                <h2>Latest Announcements</h2>
+                <p>Stay updated with school activities and notices</p>
+            </div>
+
+            <a href="{% url 'announcement_list' %}" class="announcement-btn">
+                View All →
+            </a>
+
+        </div>
+
+        <div class="announcement-count">
+
+            <span>Total Announcements</span>
+
+            <strong>{{ total_announcements }}</strong>
+
+        </div>
+
+        <div class="announcement-list">
+
+            {% for announcement in latest_announcements %}
+
+                <div class="announcement-card">
+
+                    <div class="announcement-icon">
+                        📢
+                    </div>
+
+                    <div class="announcement-content">
+
+                        <div class="announcement-title-row">
+
+                            <h3>{{ announcement.title }}</h3>
+
+                            <span class="announcement-category">
+                                {{ announcement.category }}
+                            </span>
+
+                        </div>
+
+                        <p>
+                            {{ announcement.message|truncatewords:25 }}
+                        </p>
+
+                        <small>
+                            📅 {{ announcement.announcement_date }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="announcement-empty">
+                    <p>No announcements available yet.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CHART JAVASCRIPT -->
+
+{{ chart_data|json_script:"chart-data" }}
+
+<script>
+
+    const chartData = JSON.parse(
+        document.getElementById('chart-data').textContent
+    );
+
+    // Attendance Doughnut Chart
+
+    const attendanceCanvas = document.getElementById('attendanceChart');
+
+    new Chart(attendanceCanvas, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: ['Present', 'Absent', 'Late'],
+
+            datasets: [{
+
+                data: [
+                    chartData.present,
+                    chartData.absent,
+                    chartData.late
+                ],
+
+                backgroundColor: [
+                    '#16a34a',
+                    '#dc2626',
+                    '#f59e0b'
+                ],
+
+                borderWidth: 2,
+                borderColor: '#ffffff'
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: 'bottom'
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // Fees Bar Chart
+
+    const feesCanvas = document.getElementById('feesChart');
+
+    new Chart(feesCanvas, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: ['Fees Collected', 'Pending Fees'],
+
+            datasets: [{
+
+                label: 'Amount (₹)',
+
+                data: [
+                    Number(chartData.total_collected),
+                    Number(chartData.pending_fees)
+                ],
+
+                backgroundColor: [
+                    '#2563eb',
+                    '#f59e0b'
+                ],
+
+                borderRadius: 7,
+                barThickness: 55
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: false
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        callback: function(value) {
+                            return '₹' + value;
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

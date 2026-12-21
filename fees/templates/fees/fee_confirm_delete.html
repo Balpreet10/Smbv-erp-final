@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Delete Fee | SMBV ERP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 80px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 15px #00000010;
+        }
+
+        h1 {
+            color: #dc2626;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .cancel {
+            background: #e2e8f0;
+            color: #243047;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Delete Fee Record?</h1>
+
+    <p>
+        Are you sure you want to delete this fee record?
+
+        <br><br>
+
+        Student: <strong>{{ fee.student }}</strong>
+
+        <br>
+
+        Fee Type: <strong>{{ fee.get_fee_type_display }}</strong>
+
+        <br>
+
+        Amount: <strong>₹{{ fee.total_amount }}</strong>
+
+        <br><br>
+
+        Warning: Deleting this fee will also delete its associated payment records.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit" class="btn delete">
+            Yes, Delete
+        </button>
+
+        <a href="{% url 'fee_list' %}" class="btn cancel">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

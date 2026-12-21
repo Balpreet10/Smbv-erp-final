@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Timetable | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #17365d;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #1769aa;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-edit {
+            background: #e0a126;
+            color: #222;
+            padding: 7px 10px;
+        }
+
+        .btn-delete {
+            background: #d64545;
+            padding: 7px 10px;
+        }
+
+        .filter-card, .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: 22px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd3dc;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf2;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #667085;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            background: #e7f6ec;
+            color: #176b38;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 14px;
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Teacher Timetable</h1>
+            <p class="subtitle">
+                Manage and view teacher teaching schedules.
+            </p>
+        </div>
+
+        <div>
+            <a href="{% url 'academics_dashboard' %}"
+               class="btn btn-secondary">
+                Academics Dashboard
+            </a>
+
+            {% if can_manage %}
+            <a href="{% url 'timetable_add' %}"
+               class="btn btn-primary">
+                + Add Timetable
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- FILTERS -->
+
+    <div class="filter-card">
+
+        <h3 style="margin-bottom: 18px;">Filter Timetable</h3>
+
+        <form method="GET">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label>Teacher</label>
+                    <select name="teacher">
+                        <option value="">All Teachers</option>
+
+                        {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}"
+                            {% if selected_teacher == teacher.id|stringformat:"s" %}
+                            selected
+                            {% endif %}>
+                            {{ teacher.first_name }} {{ teacher.last_name }}
+                            ({{ teacher.employee_id }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Class</label>
+                    <select name="class_name">
+                        <option value="">All Classes</option>
+
+                        {% for class_name in classes %}
+                        <option value="{{ class_name }}"
+                            {% if selected_class == class_name %}
+                            selected
+                            {% endif %}>
+                            {{ class_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Section</label>
+                    <select name="section">
+                        <option value="">All Sections</option>
+
+                        {% for section in sections %}
+                        <option value="{{ section }}"
+                            {% if selected_section == section %}
+                            selected
+                            {% endif %}>
+                            {{ section }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Day</label>
+                    <select name="day">
+                        <option value="">All Days</option>
+
+                        {% for day_value, day_label in days %}
+                        <option value="{{ day_value }}"
+                            {% if selected_day == day_value %}
+                            selected
+                            {% endif %}>
+                            {{ day_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'timetable_list' %}"
+                   class="btn btn-secondary">
+                    Clear Filters
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- TIMETABLE TABLE -->
+
+    <div class="table-card">
+
+        <div class="table-heading">
+            <h3>Timetable Records</h3>
+            <span style="color:#667085;font-size:13px;">
+                Total periods: {{ timetables|length }}
+            </span>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Period</th>
+                        <th>Time</th>
+                        <th>Teacher</th>
+                        <th>Subject</th>
+                        <th>Class</th>
+                        <th>Room</th>
+
+                        {% if can_manage %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in timetables %}
+
+                    <tr>
+                        <td>{{ item.day }}</td>
+
+                        <td>{{ item.period_number }}</td>
+
+                        <td>
+                            {{ item.start_time|time:"h:i A" }}
+                            -
+                            {{ item.end_time|time:"h:i A" }}
+                        </td>
+
+                        <td>
+                            {{ item.assignment.teacher.first_name }}
+                            {{ item.assignment.teacher.last_name }}
+                        </td>
+
+                        <td>
+                            {{ item.assignment.subject.subject_name }}
+                        </td>
+
+                        <td>
+                            {{ item.assignment.school_class.class_name }}
+                            - Section
+                            {{ item.assignment.school_class.section }}
+                        </td>
+
+                        <td>
+                            {% if item.room_number %}
+                                {{ item.room_number }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        {% if can_manage %}
+                        <td>
+                            <div class="actions">
+
+                                <a href="{% url 'timetable_edit' item.id %}"
+                                   class="btn btn-edit">
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'timetable_delete' item.id %}"
+                                   class="btn btn-delete">
+                                    Delete
+                                </a>
+
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{% if can_manage %}8{% else %}7{% endif %}"
+                            class="empty">
+                            No timetable records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

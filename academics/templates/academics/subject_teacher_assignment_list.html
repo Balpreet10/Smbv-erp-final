@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subject Teacher Assignments | SMBV ERP</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #1e293b;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-edit {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 7px 10px;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 7px 10px;
+        }
+
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .summary h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .summary h2 {
+            color: #1e293b;
+            font-size: 28px;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .messages {
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Subject Teacher Assignments</h1>
+            <p class="subtitle">
+                Manage teachers assigned to subjects and classes.
+            </p>
+        </div>
+
+        <a href="{% url 'subject_teacher_assignment_add' %}"
+           class="btn btn-primary">
+            + Assign Teacher
+        </a>
+    </div>
+
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+    <div class="summary">
+        <h3>Total Subject Teacher Assignments</h3>
+        <h2>{{ total_assignments|default:0 }}</h2>
+    </div>
+
+
+    <div class="filter-box">
+
+        <form method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search teacher or subject..."
+                value="{{ request.GET.q|default:'' }}"
+            >
+
+            <select name="school_class">
+                <option value="">All Classes</option>
+
+                {% for class_obj in classes %}
+                    <option value="{{ class_obj.id }}"
+                        {% if request.GET.school_class == class_obj.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ class_obj.class_name }} - {{ class_obj.section }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="subject">
+                <option value="">All Subjects</option>
+
+                {% for subject_obj in subjects %}
+                    <option value="{{ subject_obj.id }}"
+                        {% if request.GET.subject == subject_obj.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ subject_obj.subject_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="academic_year">
+                <option value="">All Academic Years</option>
+
+                {% for year in academic_years %}
+                    <option value="{{ year }}"
+                        {% if request.GET.academic_year == year %}
+                            selected
+                        {% endif %}>
+                        {{ year }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                Search / Filter
+            </button>
+
+            <a href="{% url 'subject_teacher_assignment_list' %}"
+               class="btn btn-edit">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <div class="table-box">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Teacher</th>
+                    <th>Employee ID</th>
+                    <th>Subject</th>
+                    <th>Class</th>
+                    <th>Academic Year</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for assignment in assignments %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ assignment.teacher.first_name }}
+                        {{ assignment.teacher.last_name }}
+                    </td>
+
+                    <td>
+                        {{ assignment.teacher.employee_id }}
+                    </td>
+
+                    <td>
+                        {{ assignment.subject.subject_name }}
+                    </td>
+
+                    <td>
+                        {{ assignment.school_class.class_name }}
+                        - {{ assignment.school_class.section }}
+                    </td>
+
+                    <td>
+                        {{ assignment.academic_year }}
+                    </td>
+
+                    <td>
+                        <div class="actions">
+
+                            <a href="{% url 'subject_teacher_assignment_edit' assignment.pk %}"
+                               class="btn btn-edit">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'subject_teacher_assignment_delete' assignment.pk %}"
+                               class="btn btn-delete">
+                                Delete
+                            </a>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        No subject teacher assignments found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
