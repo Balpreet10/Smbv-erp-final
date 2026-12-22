@@ -206,8 +206,8 @@ class Command(BaseCommand):
             [User(username=u, password=hashes[role]) for role, u, _ in people],
             batch_size=500, ignore_conflicts=True)
         for role in ('TEACHER', 'STUDENT'):
-            User.objects.filter(username__in=[u for r, u, _ in people if r == role]
-                                ).update(password=hashes[role])
+            User.objects.filter(username__in=[u for r, u, _ in people if r == role],
+                                last_login__isnull=True).update(password=hashes[role])
         users = {u.username: u for u in User.objects.filter(username__in=names)}
         UserProfile.objects.bulk_create(
             [UserProfile(user=users[u], role=role, **link) for role, u, link in people],

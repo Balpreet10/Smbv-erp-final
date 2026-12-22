@@ -49,6 +49,14 @@ Use three different passwords of 8 or more characters.
 | Fees                         | all   | no access                | view own       |
 | Teachers and salaries        | all   | own profile              | no access      |
 
+## Students and teachers get their own login
+On the login page choose "First time here? Get my Login ID", enter first name,
+date of birth and registered phone number, then set a password. This works once
+per account, and only before that account has been used to log in.
+
+To try it with sample data, use a student who has not logged in yet, such as STU002:
+first name Kabir, date of birth 03-03-2022, phone 9700000002.
+
 ## Before real use
 - All teachers share one password, and so do all students. This is for a demo
   only; real users need individual passwords.

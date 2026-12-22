@@ -256,6 +256,10 @@
             Student Dashboard
         </a>
 
+        {% if request.user.profile.student_id %}<a href="{% url 'student_profile' request.user.profile.student_id %}">
+            My Profile
+        </a>{% endif %}
+
         <a href="{% url 'attendance_list' %}">
             My Attendance
         </a>
@@ -290,7 +294,7 @@
 
                 <p class="welcome">
                     Welcome,
-                    {{ request.user.get_full_name|default:request.user.username }}
+                    {% with s=request.user.profile.student %}{% if s %}{{ s.first_name }} {{ s.last_name }} (Class {{ s.class_name }}-{{ s.section }}){% else %}{{ request.user.username }}{% endif %}{% endwith %}
                 </p>
             </div>
 
@@ -320,6 +324,11 @@
         <h2 class="section-title">My Student Services</h2>
 
         <div class="modules">
+
+            {% if request.user.profile.student_id %}<a href="{% url 'student_profile' request.user.profile.student_id %}" class="module">
+                <h3>My Profile</h3>
+                <p>View your class, parent and contact details.</p>
+            </a>{% endif %}
 
             <a href="{% url 'attendance_list' %}" class="module">
                 <h3>My Attendance</h3>

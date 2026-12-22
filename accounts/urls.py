@@ -1,9 +1,11 @@
 
 from django.urls import path
-from . import views
+from . import activation, views
 
 urlpatterns = [
     path('login/', views.login_view, name='login'),
+
+    path('my-login/', activation.get_login, name='get_login'),
 
     path(
         'redirect/',
