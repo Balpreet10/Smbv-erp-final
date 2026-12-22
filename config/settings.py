@@ -1,7 +1,7 @@
 
 """
 Django settings for SMBV ERP.
-Supports local development and online deployment.
+Supports local development and online deployment on Vercel.
 """
 
 import os
@@ -25,13 +25,12 @@ SECRET_KEY = os.environ.get(
     'django-development-key-change-before-deployment'
 )
 
-DEBUG = os.environ.get(
-    'DEBUG', 'True'
-).lower() == 'true'
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
 
-
-render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+# ==========================================
+# ALLOWED HOSTS
+# ==========================================
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -42,8 +41,24 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Vercel domain
+vercel_url = os.environ.get('VERCEL_URL', '').strip()
+
+if vercel_url:
+    ALLOWED_HOSTS.append(vercel_url)
+
+# Render domain (if used)
+render_hostname = os.environ.get(
+    'RENDER_EXTERNAL_HOSTNAME', ''
+).strip()
+
 if render_hostname:
     ALLOWED_HOSTS.append(render_hostname)
+
+
+# ==========================================
+# CSRF TRUSTED ORIGINS
+# ==========================================
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -52,6 +67,11 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
+
+if vercel_url:
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{vercel_url}'
+    )
 
 if render_hostname:
     CSRF_TRUSTED_ORIGINS.append(
@@ -90,10 +110,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-
-    # Static file handling for online hosting
     'whitenoise.middleware.WhiteNoiseMiddleware',
-
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -117,13 +134,10 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-
         'DIRS': [
             BASE_DIR / 'academics' / 'templates',
         ],
-
         'APP_DIRS': True,
-
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
@@ -144,16 +158,14 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # ==========================================
-# DATABASE
-# ==========================================
-
-# ==========================================
-# DATABASE
+# DATABASE CONFIGURATION
 # ==========================================
 
 DATABASE_URL = (
     os.environ.get('DATABASE_URL')
+    or os.environ.get('POSTGRES_URL_NON_POOLING')
     or os.environ.get('POSTGRES_URL')
+    or os.environ.get('POSTGRES_PRISMA_URL')
 )
 
 if DATABASE_URL:
@@ -172,7 +184,6 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-
 
 
 # ==========================================
