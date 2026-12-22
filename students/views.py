@@ -1,3 +1,5 @@
+from django.core.exceptions import PermissionDenied
+from accounts.permissions import admin_required, role_of
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -15,6 +17,9 @@ from attendance.models import Attendance
 
 @login_required
 def student_list(request):
+
+    if role_of(request.user) not in ('ADMIN', 'TEACHER'):
+        raise PermissionDenied
 
     query = request.GET.get('q', '').strip()
     selected_class = request.GET.get('class_name', '').strip()
@@ -133,6 +138,7 @@ def student_list(request):
 # ==========================================
 
 @login_required
+@admin_required
 def student_add(request):
 
     if request.method == 'POST':
@@ -171,6 +177,7 @@ def student_add(request):
 # ==========================================
 
 @login_required
+@admin_required
 def student_edit(request, pk):
 
     student = get_object_or_404(
@@ -218,6 +225,7 @@ def student_edit(request, pk):
 # ==========================================
 
 @login_required
+@admin_required
 def student_delete(request, pk):
 
     student = get_object_or_404(
@@ -251,6 +259,11 @@ def student_delete(request, pk):
 
 @login_required
 def student_profile(request, pk):
+
+    role = role_of(request.user)
+    own = role == 'STUDENT' and request.user.profile.student_id == pk
+    if not (own or role in ('ADMIN', 'TEACHER')):
+        raise PermissionDenied
 
     student = get_object_or_404(
         Student,

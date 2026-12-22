@@ -378,7 +378,7 @@
 
                                 </form>
 
-                                <a href="{% url 'student_performance_report' exam.id %}"
+                                <a href="{% url 'student_performance_report' %}?exam_id={{ exam.id }}"
                                    class="btn results-btn">
                                     Report
                                 </a>

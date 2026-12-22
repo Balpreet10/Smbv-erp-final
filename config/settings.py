@@ -25,7 +25,13 @@ SECRET_KEY = os.environ.get(
     'django-development-key-change-before-deployment'
 )
 
-DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+# Debug is off by default on Vercel and Render, on for local work
+ON_HOST = bool(os.environ.get('VERCEL') or os.environ.get('RENDER'))
+
+DEBUG = os.environ.get('DEBUG', 'False' if ON_HOST else 'True').lower() == 'true'
+
+if not DEBUG and SECRET_KEY.startswith('django-development-key'):
+    raise RuntimeError('Set the SECRET_KEY environment variable.')
 
 
 # ==========================================
@@ -46,6 +52,10 @@ vercel_url = os.environ.get('VERCEL_URL', '').strip()
 
 if vercel_url:
     ALLOWED_HOSTS.append(vercel_url)
+
+# The public *.vercel.app address differs from VERCEL_URL
+if os.environ.get('VERCEL'):
+    ALLOWED_HOSTS.append('.vercel.app')
 
 # Render domain (if used)
 render_hostname = os.environ.get(

@@ -1,3 +1,5 @@
+from django.core.exceptions import PermissionDenied
+from accounts.permissions import admin_required, role_of
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -34,6 +36,7 @@ CURRENT_ACADEMIC_YEAR = '2026-27'
 # ==========================================
 
 @login_required
+@admin_required
 def teacher_list(request):
 
     query = request.GET.get('q', '').strip()
@@ -117,6 +120,7 @@ def teacher_list(request):
 # ==========================================
 
 @login_required
+@admin_required
 def teacher_add(request):
 
     if request.method == 'POST':
@@ -154,6 +158,7 @@ def teacher_add(request):
 # ==========================================
 
 @login_required
+@admin_required
 def teacher_edit(request, pk):
 
     teacher = get_object_or_404(
@@ -231,6 +236,7 @@ def teacher_edit(request, pk):
 # ==========================================
 
 @login_required
+@admin_required
 def teacher_delete(request, pk):
 
     teacher = get_object_or_404(
@@ -276,6 +282,11 @@ def teacher_delete(request, pk):
 
 @login_required
 def teacher_profile(request, pk):
+
+    role = role_of(request.user)
+    own = role == 'TEACHER' and request.user.profile.teacher_id == pk
+    if not (own or role == 'ADMIN'):
+        raise PermissionDenied
 
     teacher = get_object_or_404(
         Teacher,
