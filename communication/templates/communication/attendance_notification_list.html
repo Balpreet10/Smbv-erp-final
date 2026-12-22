@@ -204,10 +204,10 @@
 
     <div class="top-actions">
 
-        <a href="{% url 'attendance_notification_add' %}"
+        {% if is_school_admin %}<a href="{% url 'attendance_notification_add' %}"
            class="btn add-btn">
             + Create Notification
-        </a>
+        </a>{% endif %}
 
         <form method="POST"
               action="{% url 'generate_attendance_notifications' %}"

@@ -1,5 +1,5 @@
 from django.core.exceptions import PermissionDenied
-from accounts.permissions import admin_required, role_of
+from accounts.permissions import admin_required, role_of, scope_students
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -50,7 +50,7 @@ def student_list(request):
 
     # Get available classes from database
     all_classes = (
-        Student.objects
+        scope_students(request.user)
         .exclude(class_name='')
         .values_list('class_name', flat=True)
         .distinct()
@@ -69,7 +69,7 @@ def student_list(request):
     # STUDENT RECORDS
     # ======================================
 
-    students = Student.objects.all()
+    students = scope_students(request.user).all()
 
     # Filter selected class
     if selected_class:
@@ -85,7 +85,7 @@ def student_list(request):
 
     if selected_class:
         sections = (
-            Student.objects
+            scope_students(request.user)
             .filter(class_name=selected_class)
             .exclude(section='')
             .values_list('section', flat=True)
@@ -266,7 +266,7 @@ def student_profile(request, pk):
         raise PermissionDenied
 
     student = get_object_or_404(
-        Student,
+        scope_students(request.user),
         pk=pk
     )
 

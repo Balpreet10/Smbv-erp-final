@@ -1,3 +1,4 @@
+from accounts.permissions import role_of
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -33,13 +34,7 @@ def has_communication_access(user):
 
 
 def has_communication_management_access(user):
-    if user.is_superuser or user.is_staff:
-        return True
-
-    return (
-        hasattr(user, 'profile')
-        and user.profile.role in ['ADMIN', 'TEACHER']
-    )
+    return role_of(user) == 'ADMIN'
 
 
 def deny_communication_management_access(request):

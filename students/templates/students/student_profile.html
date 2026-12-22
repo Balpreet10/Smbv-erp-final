@@ -185,9 +185,9 @@
 
                 {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
                     <br>
-                    <a href="{% url 'student_edit' student.pk %}" class="btn">
+                    {% if is_school_admin %}<a href="{% url 'student_edit' student.pk %}" class="btn">
                         Edit Student
-                    </a>
+                    </a>{% endif %}
                 {% endif %}
             </div>
 

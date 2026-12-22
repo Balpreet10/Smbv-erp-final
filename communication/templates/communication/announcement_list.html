@@ -113,9 +113,9 @@
 
         {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
 
-            <a href="{% url 'announcement_add' %}" class="btn">
+            {% if is_school_admin %}<a href="{% url 'announcement_add' %}" class="btn">
                 + Add Announcement
-            </a>
+            </a>{% endif %}
 
         {% endif %}
 
@@ -152,13 +152,13 @@
                 {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
 
                     <td>
-                        <a href="{% url 'announcement_edit' announcement.pk %}" class="edit">
+                        {% if is_school_admin %}<a href="{% url 'announcement_edit' announcement.pk %}" class="edit">
                             Edit
-                        </a>
+                        </a>{% endif %}
 
-                        <a href="{% url 'announcement_delete' announcement.pk %}" class="delete">
+                        {% if is_school_admin %}<a href="{% url 'announcement_delete' announcement.pk %}" class="delete">
                             Delete
-                        </a>
+                        </a>{% endif %}
                     </td>
 
                 {% endif %}

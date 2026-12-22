@@ -76,9 +76,9 @@
             Yes, Delete
         </button>
 
-        <a href="{% url 'teacher_list' %}" class="cancel">
+        {% if is_school_admin %}<a href="{% url 'teacher_list' %}" class="cancel">
             Cancel
-        </a>
+        </a>{% endif %}
 
     </form>
 

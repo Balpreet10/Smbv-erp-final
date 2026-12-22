@@ -22,14 +22,23 @@ NAMES = ['Aarav Sharma', 'Ananya Verma', 'Kabir Singh', 'Diya Gupta', 'Ishaan Ku
 SUBJECTS = ['English', 'Mathematics', 'Science']
 
 
+def role_passwords():
+    """One password per role, so students cannot sign in as staff."""
+    names = {'ADMIN': 'ADMIN_PASSWORD', 'TEACHER': 'TEACHER_PASSWORD',
+             'STUDENT': 'STUDENT_PASSWORD'}
+    found = {role: os.environ.get(name, '') for role, name in names.items()}
+    if any(len(p) < 8 for p in found.values()) or len(set(found.values())) < 3:
+        raise CommandError('Set ADMIN_PASSWORD, TEACHER_PASSWORD and STUDENT_PASSWORD '
+                           '(three different values, at least 8 characters each).')
+    return found
+
+
 class Command(BaseCommand):
     help = 'Create sample data and admin/teacher/student demo logins.'
 
     @transaction.atomic
     def handle(self, *args, **options):
-        password = os.environ.get('DEMO_PASSWORD', '')
-        if len(password) < 8:
-            raise CommandError('Set DEMO_PASSWORD (at least 8 characters).')
+        passwords = role_passwords()
 
         teacher, _ = Teacher.objects.get_or_create(employee_id='DEMO-T01', defaults=dict(
             first_name='Priya', last_name='Verma', gender='Female',
@@ -110,7 +119,7 @@ class Command(BaseCommand):
                 ('demoteacher', 'TEACHER', {'teacher': teacher}),
                 ('demostudent', 'STUDENT', {'student': students[0]})]:
             user, _ = User.objects.get_or_create(username=username)
-            user.set_password(password)
+            user.set_password(passwords[role])
             user.save()
             UserProfile.objects.update_or_create(user=user, defaults={'role': role, **link})
 

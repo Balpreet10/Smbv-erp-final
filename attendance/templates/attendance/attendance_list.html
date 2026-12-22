@@ -379,9 +379,9 @@
 
                                 |
 
-                                <a href="{% url 'attendance_delete' attendance.id %}" class="delete">
+                                {% if is_school_admin %}<a href="{% url 'attendance_delete' attendance.id %}" class="delete">
                                     Delete
-                                </a>
+                                </a>{% endif %}
 
                             </td>
 

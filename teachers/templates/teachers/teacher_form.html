@@ -278,9 +278,9 @@
             Save Teacher
         </button>
 
-        <a href="{% url 'teacher_list' %}" class="back">
+        {% if is_school_admin %}<a href="{% url 'teacher_list' %}" class="back">
             Cancel
-        </a>
+        </a>{% endif %}
 
     </form>
 

@@ -248,9 +248,9 @@
 
         <button type="submit">Show Records</button>
 
-        <a href="{% url 'teacher_list' %}" class="btn">
+        {% if is_school_admin %}<a href="{% url 'teacher_list' %}" class="btn">
             Clear All
-        </a>
+        </a>{% endif %}
 
     </form>
 

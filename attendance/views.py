@@ -1,3 +1,4 @@
+from accounts.permissions import admin_required, may_mark, role_of, scope_students
 
 from datetime import date
 from io import BytesIO
@@ -65,7 +66,7 @@ def get_user_attendance(user):
         return Attendance.objects.none()
 
     if has_attendance_management_access(user):
-        return Attendance.objects.all()
+        return Attendance.objects.filter(student__in=scope_students(user))
 
     return Attendance.objects.none()
 
@@ -118,12 +119,12 @@ def attendance_list(request):
         )
 
     if is_student_user(request.user):
-        classes = Student.objects.filter(
+        classes = scope_students(request.user).filter(
             pk=request.user.profile.student_id
         ).values_list('class_name', flat=True)
 
     else:
-        classes = Student.objects.values_list(
+        classes = scope_students(request.user).values_list(
             'class_name', flat=True
         ).distinct().order_by('class_name')
 
@@ -187,23 +188,23 @@ def attendance_add(request):
         attendance_date = timezone.localdate()
         selected_date = attendance_date.isoformat()
 
-    classes = Student.objects.values_list(
+    classes = scope_students(request.user).values_list(
         'class_name', flat=True
     ).distinct().order_by('class_name')
 
     sections = []
 
-    students = Student.objects.none()
+    students = scope_students(request.user).none()
 
     if selected_class:
-        sections = Student.objects.filter(
+        sections = scope_students(request.user).filter(
             class_name=selected_class
         ).values_list(
             'section', flat=True
         ).distinct().order_by('section')
 
     if selected_class and selected_section:
-        students = Student.objects.filter(
+        students = scope_students(request.user).filter(
             class_name=selected_class,
             section=selected_section,
             status='Active'
@@ -345,7 +346,7 @@ def attendance_edit(request, pk):
         return denied
 
     attendance = get_object_or_404(
-        Attendance,
+        get_user_attendance(request.user),
         pk=pk
     )
 
@@ -354,6 +355,7 @@ def attendance_edit(request, pk):
             request.POST,
             instance=attendance
         )
+        form.fields['student'].queryset = scope_students(request.user)
 
         if form.is_valid():
             form.save()
@@ -361,6 +363,8 @@ def attendance_edit(request, pk):
 
     else:
         form = AttendanceForm(instance=attendance)
+
+    form.fields['student'].queryset = scope_students(request.user)
 
     return render(
         request,
@@ -374,6 +378,7 @@ def attendance_edit(request, pk):
 # ==========================================
 
 @login_required
+@admin_required
 def attendance_delete(request, pk):
 
     denied = deny_student_management_access(request)
@@ -381,7 +386,7 @@ def attendance_delete(request, pk):
         return denied
 
     attendance = get_object_or_404(
-        Attendance,
+        get_user_attendance(request.user),
         pk=pk
     )
 
@@ -521,7 +526,7 @@ def attendance_reports(request):
     start_date = request.GET.get('start_date', '')
     end_date = request.GET.get('end_date', '')
 
-    attendances = Attendance.objects.select_related(
+    attendances = get_user_attendance(request.user).select_related(
         'student'
     ).all()
 
@@ -576,11 +581,11 @@ def attendance_reports(request):
         if total_records else 0
     )
 
-    classes = Student.objects.values_list(
+    classes = scope_students(request.user).values_list(
         'class_name', flat=True
     ).distinct().order_by('class_name')
 
-    students = Student.objects.all().order_by('first_name')
+    students = scope_students(request.user).all().order_by('first_name')
 
     context = {
         'report_data': report_data,
@@ -620,7 +625,7 @@ def export_attendance_excel(request):
     selected_status = request.GET.get('status', '')
     selected_class = request.GET.get('class_name', '')
 
-    attendances = Attendance.objects.select_related(
+    attendances = get_user_attendance(request.user).select_related(
         'student'
     ).all().order_by('-date')
 
@@ -727,7 +732,7 @@ def export_attendance_reports_excel(request):
     start_date = request.GET.get('start_date', '')
     end_date = request.GET.get('end_date', '')
 
-    attendances = Attendance.objects.select_related('student').all()
+    attendances = get_user_attendance(request.user).select_related('student').all()
 
     if selected_class:
         attendances = attendances.filter(
@@ -848,7 +853,7 @@ def export_attendance_reports_pdf(request):
     start_date = request.GET.get('start_date', '')
     end_date = request.GET.get('end_date', '')
 
-    attendances = Attendance.objects.select_related('student').all()
+    attendances = get_user_attendance(request.user).select_related('student').all()
 
     if selected_class:
         attendances = attendances.filter(
@@ -1044,7 +1049,7 @@ def attendance_defaulters(request):
 
     threshold = 75
 
-    report_data = Attendance.objects.values(
+    report_data = get_user_attendance(request.user).values(
         'student_id',
         'student__first_name',
         'student__last_name',
@@ -1095,7 +1100,7 @@ def export_attendance_defaulters_excel(request):
     if denied:
         return denied
 
-    report_data = Attendance.objects.values(
+    report_data = get_user_attendance(request.user).values(
         'student_id',
         'student__first_name',
         'student__last_name',

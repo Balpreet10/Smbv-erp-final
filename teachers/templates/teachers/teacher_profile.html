@@ -338,9 +338,9 @@
 
         <div class="buttons">
 
-            <a href="{% url 'teacher_list' %}" class="btn back-btn">
+            {% if is_school_admin %}<a href="{% url 'teacher_list' %}" class="btn back-btn">
                 Back to Teacher Records
-            </a>
+            </a>{% endif %}
 
             <a href="{% url 'teacher_edit' teacher.pk %}" class="btn edit-btn">
                 Edit Teacher

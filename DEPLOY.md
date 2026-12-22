@@ -23,21 +23,35 @@ Copy the database connection string from the Storage tab.
     python -m venv .venv
     .venv\Scripts\python -m pip install -r requirements.txt
     $env:DATABASE_URL = "paste-the-connection-string-here"
-    $env:DEMO_PASSWORD = "choose-a-password-of-8-or-more"
+    $env:ADMIN_PASSWORD = "admin-password"
+    $env:TEACHER_PASSWORD = "teacher-password"
+    $env:STUDENT_PASSWORD = "student-password"
     .venv\Scripts\python manage.py migrate
-    .venv\Scripts\python manage.py setup_demo
+    .venv\Scripts\python manage.py setup_school
     .venv\Scripts\python manage.py createsuperuser
 
 ## 4. Log in at https://your-project.vercel.app/accounts/login/
-| Role    | Login ID  | Password            |
-|---------|-----------|---------------------|
-| Admin   | demoadmin | your DEMO_PASSWORD  |
-| Teacher | DEMO-T01  | your DEMO_PASSWORD  |
-| Student | DEMO-S01  | your DEMO_PASSWORD  |
+| Role    | Login ID          | Password         |
+|---------|-------------------|------------------|
+| Admin   | demoadmin         | ADMIN_PASSWORD   |
+| Teacher | TCH01 to TCH30    | TEACHER_PASSWORD |
+| Student | STU001 to STU600  | STUDENT_PASSWORD |
 
-The superuser from step 3 is your own private admin. Do not share it.
+Use three different passwords of 8 or more characters.
+
+## Who can do what
+| Area                         | Admin | Teacher                  | Student        |
+|------------------------------|-------|--------------------------|----------------|
+| Student records              | all   | view own classes         | own profile    |
+| Attendance                   | all   | mark and edit own classes| view own       |
+| Results                      | all   | add for own classes/subjects | view own   |
+| Exams, announcements         | all   | view                     | view           |
+| Fees                         | all   | no access                | view own       |
+| Teachers and salaries        | all   | own profile              | no access      |
 
 ## Before real use
+- All teachers share one password, and so do all students. This is for a demo
+  only; real users need individual passwords.
 - Anyone with the demoadmin password can edit or delete records. Use this demo
   database only for sample data, never for real students.
 - Student photos uploaded on the website will not work on Vercel: it has no

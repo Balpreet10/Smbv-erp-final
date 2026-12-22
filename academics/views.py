@@ -715,9 +715,8 @@ def timetable_delete(request, pk):
 @login_required
 def my_timetable(request):
 
-    teacher = Teacher.objects.filter(
-        email__iexact=request.user.email
-    ).first()
+    profile = getattr(request.user, 'profile', None)
+    teacher = profile.teacher if profile and profile.role == 'TEACHER' else None
 
     if not teacher:
         messages.error(

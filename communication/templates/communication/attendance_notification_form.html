@@ -140,10 +140,10 @@
             Save Notification
         </button>
 
-        <a href="{% url 'attendance_notification_list' %}"
+        {% if is_school_admin %}<a href="{% url 'attendance_notification_list' %}"
            class="back-btn">
             Cancel
-        </a>
+        </a>{% endif %}
 
     </form>
 

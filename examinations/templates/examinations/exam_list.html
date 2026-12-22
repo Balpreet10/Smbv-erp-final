@@ -313,9 +313,9 @@
 
             {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
 
-                <a href="{% url 'exam_add' %}" class="btn add-btn">
+                {% if is_school_admin %}<a href="{% url 'exam_add' %}" class="btn add-btn">
                     + Add Examination
-                </a>
+                </a>{% endif %}
 
             {% endif %}
 
@@ -361,10 +361,10 @@
 
                             <div class="actions">
 
-                                <a href="{% url 'exam_edit' exam.id %}"
+                                {% if is_school_admin %}<a href="{% url 'exam_edit' exam.id %}"
                                    class="btn edit-btn">
                                     Edit
-                                </a>
+                                </a>{% endif %}
 
                                 <form method="POST"
                                       action="{% url 'exam_delete' exam.id %}"

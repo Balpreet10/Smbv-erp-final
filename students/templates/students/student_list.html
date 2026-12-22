@@ -210,9 +210,9 @@
         </div>
 
         {% if request.user.is_superuser or request.user.is_staff or request.user.profile.role == 'ADMIN' or request.user.profile.role == 'TEACHER' %}
-            <a href="{% url 'student_add' %}" class="btn">
+            {% if is_school_admin %}<a href="{% url 'student_add' %}" class="btn">
                 + Add Student
-            </a>
+            </a>{% endif %}
         {% endif %}
     </div>
 
@@ -378,17 +378,17 @@
 
                                     |
 
-                                    <a class="edit"
+                                    {% if is_school_admin %}<a class="edit"
                                        href="{% url 'student_edit' student.pk %}">
                                         Edit
-                                    </a>
+                                    </a>{% endif %}
 
                                     |
 
-                                    <a class="delete"
+                                    {% if is_school_admin %}<a class="delete"
                                        href="{% url 'student_delete' student.pk %}">
                                         Delete
-                                    </a>
+                                    </a>{% endif %}
                                 </td>
                             {% endif %}
                         </tr>

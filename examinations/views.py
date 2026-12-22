@@ -1,3 +1,4 @@
+from accounts.permissions import admin_required, may_mark, role_of, scope_students
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -41,7 +42,7 @@ def get_user_results(user):
         return ExamResult.objects.none()
 
     if has_exam_management_access(user):
-        return ExamResult.objects.all()
+        return ExamResult.objects.filter(student__in=scope_students(user))
 
     return ExamResult.objects.none()
 
@@ -70,7 +71,12 @@ def exam_list(request):
         'class_name', ''
     ).strip()
 
-    classes = Exam.objects.exclude(
+    own_classes = scope_students(request.user).values('class_name')
+    visible = Exam.objects.all()
+    if role_of(request.user) != 'ADMIN':
+        visible = visible.filter(class_name__in=own_classes)
+
+    classes = visible.exclude(
         class_name__isnull=True
     ).exclude(
         class_name=''
@@ -79,7 +85,7 @@ def exam_list(request):
         flat=True
     ).distinct().order_by('class_name')
 
-    exams = Exam.objects.all().order_by('-start_date')
+    exams = visible.order_by('-start_date')
 
     if selected_class:
         exams = exams.filter(class_name=selected_class)
@@ -100,6 +106,7 @@ def exam_list(request):
 # ==========================================
 
 @login_required
+@admin_required
 def exam_add(request):
 
     denied = deny_exam_management_access(request)
@@ -131,6 +138,7 @@ def exam_add(request):
 # ==========================================
 
 @login_required
+@admin_required
 def exam_edit(request, pk):
 
     denied = deny_exam_management_access(request)
@@ -164,6 +172,7 @@ def exam_edit(request, pk):
 # ==========================================
 
 @login_required
+@admin_required
 def exam_delete(request, pk):
 
     denied = deny_exam_management_access(request)
@@ -221,7 +230,7 @@ def result_list(request):
     ).order_by('-created_at')
 
     # Available classes
-    classes = Student.objects.exclude(
+    classes = scope_students(request.user).exclude(
         class_name__isnull=True
     ).exclude(
         class_name=''
@@ -245,7 +254,7 @@ def result_list(request):
     # Available sections for selected class
     if selected_class:
 
-        sections = Student.objects.filter(
+        sections = scope_students(request.user).filter(
             class_name=selected_class
         ).exclude(
             section__isnull=True
@@ -339,12 +348,23 @@ def result_add(request):
 
     if request.method == 'POST':
         form = ExamResultForm(request.POST)
+        form.fields['student'].queryset = scope_students(request.user)
+
+        if form.is_valid() and not may_mark(
+            request.user,
+            form.cleaned_data['student'],
+            form.cleaned_data['subject']
+        ):
+            form.add_error(
+                'subject', 'You are not assigned to teach this subject.'
+            )
 
         if form.is_valid():
             form.save()
             return redirect('result_list')
     else:
         form = ExamResultForm()
+        form.fields['student'].queryset = scope_students(request.user)
 
     return render(
         request,
@@ -406,7 +426,7 @@ def student_performance_report(request):
         selected_section = student.section
 
     # Available classes
-    classes = Student.objects.exclude(
+    classes = scope_students(request.user).exclude(
         class_name__isnull=True
     ).exclude(
         class_name=''
@@ -420,7 +440,7 @@ def student_performance_report(request):
 
     if selected_class:
 
-        sections = Student.objects.filter(
+        sections = scope_students(request.user).filter(
             class_name=selected_class
         ).exclude(
             section__isnull=True
